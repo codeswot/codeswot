@@ -4,7 +4,7 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '.next/**', 'next-env.d.ts', 'coverage/**'],
+    ignores: ['**/node_modules/**', '.next/**', 'out/**', 'next-env.d.ts', 'coverage/**'],
   },
   ...tseslint.configs.recommendedTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,

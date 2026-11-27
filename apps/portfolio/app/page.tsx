@@ -9,8 +9,6 @@ import { Home } from '@/components/sections/Home';
 import { Projects } from '@/components/sections/Projects';
 import { getPortfolio } from '@/lib/db';
 
-export const revalidate = 3600;
-
 export default async function Portfolio() {
   const { profile, quotes, mentors, experience, projects } = await getPortfolio();
   const renderedAt = new Date();

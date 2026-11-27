@@ -26,7 +26,7 @@ Things I can't do without you. I keep adding to this as I go; tick items off as 
 ## Deploy
 
 - [ ] On the VPS: `docker compose up -d` from the repo root. Then **immediately** create your owner account: `docker compose exec backend codeswot superuser upsert <email> <password>`. Until you do, the first-run install link in the logs lets anyone who reaches it create the admin.
-- [ ] **Vercel:** set the project's Root Directory to `apps/portfolio` and add `NEXT_PUBLIC_POCKETBASE_URL=https://api.codeswot.dev`. The build fetches content and refuses to build without this URL, so the backend must be live first.
+- [ ] **Cloudflare Workers (static):** `apps/portfolio/wrangler.json` configures static asset hosting from `./out`. In Cloudflare Workers & Pages, set Root directory `apps/portfolio`, Build command `bun run build`, Deploy command `npx wrangler deploy`, and env var `NEXT_PUBLIC_POCKETBASE_URL=https://api.codeswot.dev`. The static export fetches content at build time and refuses to build without this URL, so the backend must be live first. (Trigger a rebuild after editing content in the dashboard.)
 - [ ] **Local portfolio env:** `apps/portfolio/.env` and `.env.local` still hold the old Firebase config. Replace them with `NEXT_PUBLIC_POCKETBASE_URL=http://127.0.0.1:8090` (see `.env.local.example`).
 - [ ] **Dashboard:** build with `just dashboard-release macos https://api.codeswot.dev` (or `ios`, `apk`, `appbundle`). For iOS and Android, set your signing team or keystore; the bundle id is still `dev.codeswot.app.codeswot`. Calls need microphone permission the first time.
 
