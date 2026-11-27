@@ -106,7 +106,7 @@ Design Thinking · Agile · Scrum
 
 [gmail]: mailto:elmubarak333@gmail.com
 [gmail-icon]: assets/socials/gmail.svg
-[whatsapp]: https://wa.me/+2349045476209?text=Hello%2C%20Codeswot
+[whatsapp]: https://wa.me/+2348106859478?text=Hello%2C%20Codeswot
 [whatsapp-icon]: assets/socials/whatsapp.gif
 [twitter]: https://twitter.com/codeswot/
 [twitter-icon]: assets/socials/twitter.gif
