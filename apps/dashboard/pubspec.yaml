@@ -1,0 +1,33 @@
+name: codeswot_dashboard
+description: Admin dashboard for the codeswot portfolio.
+publish_to: none
+version: 2.0.0+1
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.8"
+
+dependencies:
+  equatable: 3.0.0
+  file_picker: 13.3.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: 9.1.1
+  flutter_webrtc: 1.6.3
+  go_router: 18.1.1
+  google_fonts: 9.0.0
+  http: 1.6.0
+  intl: 0.20.3
+  logging: 1.3.0
+  pocketbase: 0.25.2
+  shared_preferences: 2.5.6
+
+dev_dependencies:
+  bloc_test: 10.0.0
+  flutter_test:
+    sdk: flutter
+  mocktail: 1.0.5
+  very_good_analysis: 11.0.0
+
+flutter:
+  uses-material-design: true

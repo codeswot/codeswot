@@ -1,293 +1,165 @@
-import type { Mentor } from "@/lib/firestore";
-import { Card, CardContent } from "@/components/ui/card";
-import { ExternalLink, Github, Twitter, X, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
+'use client';
 
-interface AboutProps {
-  sectionRef: React.RefObject<HTMLDivElement | null>;
-  visibleSections: Set<string>;
-  about?: string;
-  favoriteTools?: string[];
-  profilePhoto?: string;
-  mentors?: Mentor[];
-  onExpandedChange?: (expanded: boolean) => void;
-}
+import { useState } from 'react';
+import { ExternalLink, Github, Mail, Twitter } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { CardTrigger } from '@/components/ui/card-trigger';
+import { Modal } from '@/components/ui/modal';
+import type { Mentor, Profile } from '@/lib/portfolio';
+import { SectionHeading } from './SectionHeading';
 
-export const About = ({ sectionRef, visibleSections, about, favoriteTools, profilePhoto, mentors = [], onExpandedChange }: AboutProps) => {
+const BIO_PREVIEW_LENGTH = 200;
+
+const mentorBio = (mentor: Mentor) => mentor.bio ?? '';
+
+const previewBio = (mentor: Mentor) => {
+  const bio = mentorBio(mentor);
+  return bio.length > BIO_PREVIEW_LENGTH ? `${bio.slice(0, BIO_PREVIEW_LENGTH)}…` : bio;
+};
+
+const mentorLinks = (mentor: Mentor) =>
+  [
+    { label: 'GitHub', href: mentor.github, Icon: Github },
+    { label: 'Twitter', href: mentor.twitter, Icon: Twitter },
+    { label: 'LinkedIn', href: mentor.linkedin, Icon: ExternalLink },
+    { label: 'Email', href: mentor.email && `mailto:${mentor.email}`, Icon: Mail },
+  ].filter((link): link is { label: string; href: string; Icon: typeof Github } => !!link.href);
+
+const MentorLinks = ({ mentor, iconSize }: { mentor: Mentor; iconSize: number }) => (
+  <>
+    {mentorLinks(mentor).map(({ label, href, Icon }) => (
+      <a
+        key={label}
+        href={href}
+        target={href.startsWith('http') ? '_blank' : undefined}
+        rel="noopener noreferrer"
+        aria-label={`${mentor.name}'s ${label}`}
+        className="relative z-10 text-gray-500 hover:text-brand hover:scale-110 transition-all duration-300"
+      >
+        <Icon size={iconSize} />
+      </a>
+    ))}
+  </>
+);
+
+const MentorCard = ({ mentor, onOpen }: { mentor: Mentor; onOpen: () => void }) => (
+  <Card className="relative bg-navy text-white border-brand/20 rounded-lg overflow-hidden hover:border-brand/50 hover:scale-[1.02] transition-all duration-300 cursor-pointer focus-within:ring-2 focus-within:ring-brand/50">
+    <CardContent className="p-4">
+      <div className="flex items-start space-x-3 mb-3">
+        <img
+          src={mentor.avatar ?? '/placeholder.svg'}
+          alt={mentor.name}
+          className="w-10 h-10 rounded-full border border-brand/20 hover:scale-105 transition-transform duration-300"
+        />
+        <div className="flex-1">
+          <h4 className="font-semibold mb-1 text-white line-clamp-1">
+            <CardTrigger onOpen={onOpen} label={`View more details about ${mentor.name}`}>
+              {mentor.name}
+            </CardTrigger>
+          </h4>
+          {mentor.title && (
+            <p className="text-xs mb-2 text-gray-400 line-clamp-1">{mentor.title}</p>
+          )}
+          <p className="text-xs leading-relaxed text-gray-400 line-clamp-5">{previewBio(mentor)}</p>
+        </div>
+      </div>
+      <div className="flex justify-end space-x-2">
+        <MentorLinks mentor={mentor} iconSize={14} />
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const MentorTitle = ({ mentor }: { mentor: Mentor }) => (
+  <div className="flex items-center space-x-3">
+    <img
+      src={mentor.avatar ?? '/placeholder.svg'}
+      alt={mentor.name}
+      className="w-10 h-10 rounded-full border border-brand"
+    />
+    <div>
+      <div className="text-white font-semibold text-sm">{mentor.name}</div>
+      {mentor.title && <div className="text-brand text-xs font-normal">{mentor.title}</div>}
+    </div>
+  </div>
+);
+
+const ProfilePhoto = ({ src }: { src: string }) => (
+  <div className="flex justify-center lg:justify-end reveal delay-[400ms]">
+    <div className="relative hover:scale-[1.02] transition-transform duration-500 rounded-lg overflow-hidden">
+      <div
+        className="w-35 h-35 overflow-hidden rounded-lg border-2 border-brand/30 rotate-120"
+        aria-hidden="true"
+      />
+      <div className="w-35 h-35 overflow-hidden rotate-90">
+        <img
+          src={`${src}?height=156&width=156`}
+          alt="Mubarak Ibrahim - Professional headshot"
+          className="w-full h-full object-cover -rotate-90 scale-30 hover:scale-105 transition-transform duration-500"
+        />
+      </div>
+    </div>
+  </div>
+);
+
+export const About = ({ profile, mentors }: { profile: Profile; mentors: Mentor[] }) => {
   const [activeMentor, setActiveMentor] = useState<Mentor | null>(null);
-
-  useEffect(() => {
-    onExpandedChange?.(!!activeMentor);
-    if (!activeMentor) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setActiveMentor(null);
-    };
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = 'unset';
-    };
-  }, [activeMentor, onExpandedChange]);
+  const closeMentor = () => setActiveMentor(null);
 
   return (
-    <section
-      id="about"
-      ref={sectionRef}
-      className="py-32 px-6"
-      aria-labelledby="about-heading"
-    >
+    <section id="about" data-reveal className="py-32 px-6" aria-labelledby="about-heading">
       <div className="max-w-6xl mx-auto px-8 lg:px-24">
-        <h2
-          id="about-heading"
-          className={`text-3xl font-bold mb-16 transition-all duration-1000 ${
-            visibleSections.has("about")
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-8"
-          }`}
-        >
-          <span className="text-[#64FFDA]">{">"} 01.</span> About
-        </h2>
+        <SectionHeading id="about-heading" number="01">
+          About
+        </SectionHeading>
 
         <div className="grid lg:grid-cols-2 gap-16 items-start mb-20">
-          <div
-            className={`space-y-6 transition-all duration-1000 delay-200 ${
-              visibleSections.has("about")
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-8"
-            }`}
-          >
-            <p className="text-gray-300 leading-relaxed whitespace-pre-line">
-              {about || ""}
-            </p>
-
+          <div className="space-y-6 reveal delay-200">
+            <p className="text-gray-300 leading-relaxed whitespace-pre-line">{profile.about}</p>
             <div className="space-y-4">
-              <h3 className="text-[#64FFDA] font-semibold">
-                {">"} I Love_
-              </h3>
+              <h3 className="text-brand font-semibold">{'>'} I Love_</h3>
               <div className="grid grid-cols-2 gap-x-12 gap-y-2">
-                {(favoriteTools || ["Flutter", "ReactJs", "NodeJs"]).map((tool, idx) => (
-                  <div key={`${tool}-${idx}`} className="text-gray-300 hover:text-[#64FFDA] hover:scale-[1.02] transition-all duration-300 cursor-pointer">
+                {profile.favoriteTools.map((tool) => (
+                  <div
+                    key={tool}
+                    className="text-gray-300 hover:text-brand hover:scale-[1.02] transition-all duration-300 cursor-pointer"
+                  >
                     .{tool}
                   </div>
                 ))}
               </div>
             </div>
           </div>
-
-          <div
-            className={`flex justify-center lg:justify-end transition-all duration-1000 delay-400 ${
-              visibleSections.has("about")
-                ? "opacity-100 translate-y-0"
-                : "opacity-0 translate-y-8"
-            }`}
-          >
-            <div className="relative hover:scale-[1.02] transition-transform duration-500 rounded-lg overflow-hidden">
-              <div
-                className="w-35 h-35 overflow-hidden rounded-lg border-2 border-[#64FFDA]/30 rotate-120"
-                aria-hidden="true"
-              >
-              </div>
-              <div className="w-35 h-35 overflow-hidden rotate-90">
-                <img
-                  src={(profilePhoto || "/mubarak.jpg") + "?height=156&width=156"}
-                  alt="Mubarak Ibrahim - Professional headshot"
-                  className="w-full h-full object-cover -rotate-90 scale-30 hover:scale-105 transition-transform duration-500"
-                />
-              </div>
-            </div>
-          </div>
+          <ProfilePhoto src={profile.profilePhoto} />
         </div>
 
-        <div
-          className={`transition-all duration-1000 delay-600 ${
-            visibleSections.has("about")
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-8"
-          }`}
-        >
-          <h3 className="text-[#64FFDA] font-semibold text-xl mb-8">
-            {">"} Mentors_
-          </h3>
+        <div className="reveal delay-[600ms]">
+          <h3 className="text-brand font-semibold text-xl mb-8">{'>'} Mentors_</h3>
           <div className="grid md:grid-cols-3 gap-6">
-            {mentors.map((mentor, index) => (
-              <Card
-                key={index}
-                onClick={() => setActiveMentor(mentor)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveMentor(mentor);
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                aria-label={`View more details about ${mentor.name}`}
-                className={`bg-[#1a2332] text-white border-[#64FFDA]/20 rounded-lg overflow-hidden hover:border-[#64FFDA]/50 hover:scale-[1.02] transition-all duration-300 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#64FFDA]/50`}
-              >
-                <CardContent className="p-4">
-                  <div className="flex items-start space-x-3 mb-3">
-                    <img
-                      src={mentor.avatar || "/placeholder.svg"}
-                      alt={`${mentor.name}`}
-                      className="w-10 h-10 rounded-full border border-[#64FFDA]/20 hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="flex-1">
-                      <h4
-                        className={`font-semibold mb-1 text-white`}
-                        style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-                      >
-                        {mentor.name}
-                      </h4>
-                      {mentor.title && (
-                        <p className={`text-xs mb-2 text-gray-400`}
-                           style={{ display: '-webkit-box', WebkitLineClamp: 1, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-                        >
-                          {mentor.title}
-                        </p>
-                      )}
-                      <p
-                        className={`text-xs leading-relaxed text-gray-400`}
-                        style={{ display: '-webkit-box', WebkitLineClamp: 5, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
-                      >
-                        {(() => {
-                          const full = mentor.bio || mentor.desc || '';
-                          const trimmed = full.length > 200 ? `${full.slice(0, 200)}…` : full;
-                          return trimmed;
-                        })()}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex justify-end space-x-2">
-                    <a
-                      href={mentor.github || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`${mentor.name}'s GitHub profile`}
-                      className={`text-gray-500 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300`}
-                    >
-                      <Github size={14} />
-                    </a>
-                    <a
-                      href={mentor.twitter || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`${mentor.name}'s Twitter profile`}
-                      className={`text-gray-500 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300`}
-                    >
-                      <Twitter size={14} />
-                    </a>
-                    <a
-                      href={mentor.linkedin || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`${mentor.name}'s external profile`}
-                      className={`text-gray-500 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300`}
-                    >
-                      <ExternalLink size={14} />
-                    </a>
-                  </div>
-                </CardContent>
-              </Card>
+            {mentors.map((mentor) => (
+              <MentorCard key={mentor.id} mentor={mentor} onOpen={() => setActiveMentor(mentor)} />
             ))}
           </div>
         </div>
       </div>
 
-      {activeMentor && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 animate-[blurIn_180ms_ease-out]"
-            onClick={() => setActiveMentor(null)}
-            aria-hidden="true"
-          />
-          <Card
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="mentor-detail-title"
-            className="fixed inset-4 md:inset-x-0 md:inset-y-10 md:mx-auto md:max-w-5xl z-50 bg-[#1a2332] border-[#64FFDA] shadow-2xl overflow-hidden rounded-lg flex flex-col"
-          >
-            <div className="flex items-center justify-between px-5 py-3 border-b border-[#64FFDA]/20">
-              <div className="flex items-center space-x-3">
-                <img
-                  src={activeMentor.avatar || "/placeholder.svg"}
-                  alt={activeMentor.name}
-                  className="w-10 h-10 rounded-full border border-[#64FFDA]"
-                />
-                <div>
-                  <div id="mentor-detail-title" className="text-white font-semibold text-sm">
-                    {activeMentor.name}
-                  </div>
-                  {activeMentor.title && (
-                    <div className="text-[#64FFDA] text-xs">{activeMentor.title}</div>
-                  )}
-                </div>
-              </div>
-              <button
-                onClick={() => setActiveMentor(null)}
-                className="text-gray-400 hover:text-[#64FFDA] hover:scale-105 transition-all duration-300 h-7 w-7 flex items-center justify-center rounded"
-                aria-label="Close mentor details"
-              >
-                <X size={16} />
-              </button>
+      <Modal
+        open={activeMentor !== null}
+        onClose={closeMentor}
+        title={activeMentor && <MentorTitle mentor={activeMentor} />}
+        closeLabel="Close mentor details"
+        footer={
+          activeMentor && (
+            <div className="flex items-center justify-end space-x-3">
+              <MentorLinks mentor={activeMentor} iconSize={18} />
             </div>
-
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
-              <p className="text-gray-300 leading-relaxed whitespace-pre-line text-sm">
-                {activeMentor.bio || activeMentor.desc || 'No bio available.'}
-              </p>
-            </div>
-
-            <div className="px-5 py-3 border-t border-[#64FFDA]/20 flex items-center justify-end space-x-3">
-              {activeMentor.github && (
-                <a
-                  href={activeMentor.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${activeMentor.name}'s GitHub`}
-                  className="text-gray-400 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300"
-                >
-                  <Github size={18} />
-                </a>
-              )}
-              {activeMentor.twitter && (
-                <a
-                  href={activeMentor.twitter}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${activeMentor.name}'s Twitter`}
-                  className="text-gray-400 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300"
-                >
-                  <Twitter size={18} />
-                </a>
-              )}
-              {activeMentor.linkedin && (
-                <a
-                  href={activeMentor.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${activeMentor.name}'s LinkedIn`}
-                  className="text-gray-400 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300"
-                >
-                  <ExternalLink size={18} />
-                </a>
-              )}
-              {activeMentor.email && (
-                <a
-                  href={`mailto:${activeMentor.email}`}
-                  aria-label={`Email ${activeMentor.name}`}
-                  className="text-gray-400 hover:text-[#64FFDA] hover:scale-110 transition-all duration-300"
-                >
-                  <Mail size={18} />
-                </a>
-              )}
-            </div>
-          </Card>
-        </>
-      )}
+          )
+        }
+      >
+        <p className="text-gray-300 leading-relaxed whitespace-pre-line text-sm px-5 py-5">
+          {activeMentor && (mentorBio(activeMentor) || 'No bio available.')}
+        </p>
+      </Modal>
     </section>
   );
 };

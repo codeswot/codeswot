@@ -1,81 +1,121 @@
+# Hey 👋, I am Mubarak Ibrahim (Codeswot)
 
-# Hey 👋, I am  Mubarak Ibrahim (Codeswot)
+I am a developer from Nigeria 🇳🇬, and I have been developing with Flutter since
+2018. My passion for programming started when I first got my hands on an Android
+phone at the age of 17. I went on to learn Java and build and load custom
+Android OS from AOSP. Eventually, I started coding in Flutter ❤️ because I have
+a passion for making attractive and user-friendly software, and Flutter is just
+the tool for that. I have expertise in both front-end and back-end development
+and am constantly searching for new challenges. I also strongly believe in
+open-source software and am always eager to contribute to projects that I
+believe in. I have an in-depth understanding of programming, markup, and
+scripting languages.
 
-I am a developer from Nigeria 🇳🇬, I have been developing with Flutter since 2018. My passion for programming started when I first got my hands on an Android phone at the age of 17. I went on to learn how to program in Java, build and load custom Android OS from AOSP, I eventually ended up learning how to code in Flutter ❤️ because i have passion for making attractive and user-friendly software and flutter is just the tool for that. I have expertise in both front-end and back-end development and am constantly searching for new challenges. I also strongly believe in open source software and am always eager to contribute to projects that I believe in. .
-Skilled with an in-depth understanding of Programming, markup, and scripting languages.
+I enjoy problem-solving and have designed software systems ranging from large
+software suites to mobile-based and web-based applications.
 
- I enjoy problem-solving and have designed software systems ranging from large software suites to Mobile-based applications and Web-based applications.
+**Specialties:** User Interface · Problem Solving · User Experience · Testing ·
+Design Thinking · Agile · Scrum
 
-Specialties: User Interface | Problem Solving | User Experience | Testing | Design Thinking | Agile | Scrum
+![Tech Stack][techstack]
 
-<br/>
-<br/>
+## 🤔 More about Me
 
-<img align="right" alt="GIF" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/other/techstack.gif" width="360px"/>
+- 🔭 Contributing to [Whitenoise][whitenoise]
+- 🤝 Looking to collaborate on open-source projects
+- 🌱 Currently learning Rust
+- ❤️ I love Bitcoin ⛓
+- 👨🏻‍💻 Most of my projects are available on [GitHub][github-repos]
+- 💬 Ask me anything tech-related — I am happy to help
+- 📫 Feel free to ping me on [Twitter][twitter] and [LinkedIn][linkedin]
+- 🎥 Watch my videos on [YouTube][youtube] 😋 (Coming soon!)
+- 📚 When I am free, I read, write tech articles, and swim — check out my
+  [Blog Posts][medium]
+- 🕸 Check out my portfolio at [Codeswot][portfolio]
 
-<br>
+## 🛠 Languages and Tools
 
-### 🤔 More about Me
+[![Flutter][flutter-icon]][flutter]
+[![Swift][swift-icon]][swift]
+[![Kotlin][kotlin-icon]][kotlin]
+[![JavaScript][js-icon]][js]
+[![TypeScript][ts-icon]][ts]
+[![Go][go-icon]][go]
+[![React][react-icon]][react]
+[![Node.js][node-icon]][node]
+[![Git][git-icon]][git]
+[![Firebase][firebase-icon]][firebase]
+[![AWS][aws-icon]][aws]
+[![MongoDB][mongodb-icon]][mongodb]
+[![Redis][redis-icon]][redis]
+[![PostgreSQL][postgres-icon]][postgres]
+[![Docker][docker-icon]][docker]
+[![Figma][figma-icon]][figma]
 
-- 🔭 &nbsp; Contributing to [Whitenoise](https://www.whitenoise.chat/)
-- 🤝 &nbsp; I’m looking to collaborate on open source Projects
-- 🌱 &nbsp; I’m currently learning Rust;
-- ❤️ &nbsp; I Love Bitcoin ⛓;
-- 👨🏻‍💻 &nbsp; Most of my projects are available on [Github](https://github.com/codeswot=repositories)
-- 💬 &nbsp; Ask me anything tech related, I am happy to help;
-- 📫 &nbsp; Feel free to ping me on [Twitter](https://twitter.com/codeswot/) and [LinkedIn](https://www.linkedin.com/in/codeswot/)
-- 🎥 &nbsp; you can watch my videos YouTube 😋 [YouTube](https://www.youtube.com/channel/UCcwc81oTwAz2XWGuoUDaW0g) (Coming Soon !!)
-- 📚 &nbsp; When I am free, I read write Tech articles, swim. Checkout my [Blog Post](https://codeswot.medium.com/)
-- 🕸 &nbsp; Check out my Portofolio [Codeswot](https://codeswot.dev)
+## 👨‍👩‍👧 Social Accounts
 
-<br>
+[![Gmail][gmail-icon]][gmail]
+[![WhatsApp][whatsapp-icon]][whatsapp]
+[![Twitter][twitter-icon]][twitter]
+[![LinkedIn][linkedin-icon]][linkedin]
+[![YouTube][youtube-icon]][youtube]
 
-### 🛠 Language and Tools
+## 📊 GitHub Stats
 
-<a href="https://flutter.dev" target="_blank"> <img align="left" alt="Flutter" height ="36px" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/flutter.svg"> </a>
+[![Stats Overview][stats-card]][github-profile]
+[![Top Languages][top-langs-card]][github-stats-repo]
 
-<a href="https://www.swift.org/" target="_blank"> <img align="left" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/swift.svg" alt="Swift" height ="35px"/> </a>
+[techstack]: assets/other/techstack.gif
+[whitenoise]: https://www.whitenoise.chat/
+[github-repos]: https://github.com/codeswot?tab=repositories
+[medium]: https://codeswot.medium.com/
+[portfolio]: https://codeswot.dev
 
-<a href="https://kotlinlang.org" target="_blank"><img align="left" alt="Kotlin" height ="35px" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/kotlin.svg"></a>
+[flutter]: https://flutter.dev
+[flutter-icon]: assets/tools/flutter.svg
+[swift]: https://www.swift.org/
+[swift-icon]: assets/tools/swift.svg
+[kotlin]: https://kotlinlang.org
+[kotlin-icon]: assets/tools/kotlin.svg
+[js]: https://developer.mozilla.org/en-US/docs/Web/JavaScript
+[js-icon]: assets/tools/js.svg
+[ts]: https://www.typescriptlang.org/
+[ts-icon]: assets/tools/ts.svg
+[go]: https://go.dev/
+[go-icon]: assets/tools/go.svg
+[react]: https://react.dev/
+[react-icon]: assets/tools/react.svg
+[node]: https://nodejs.org
+[node-icon]: assets/tools/node.svg
+[git]: https://git-scm.com/
+[git-icon]: assets/tools/git.svg
+[firebase]: https://firebase.google.com/
+[firebase-icon]: assets/tools/firebase.svg
+[aws]: https://aws.amazon.com/
+[aws-icon]: assets/tools/aws.svg
+[mongodb]: https://www.mongodb.com/docs/
+[mongodb-icon]: assets/tools/mongodb.svg
+[redis]: https://redis.io/docs/
+[redis-icon]: assets/tools/redis.svg
+[postgres]: https://www.postgresql.org/docs/
+[postgres-icon]: assets/tools/postgress.svg
+[docker]: https://docs.docker.com/
+[docker-icon]: assets/tools/docker.svg
+[figma]: https://www.figma.com/
+[figma-icon]: assets/tools/figma.svg
 
-<a class="icon" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank"> <img align="left" alt="JavaScript" height ="35px"  src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/js.svg"> </a>
+[gmail]: mailto:elmubarak333@gmail.com
+[gmail-icon]: assets/socials/gmail.svg
+[whatsapp]: https://wa.me/+2349045476209?text=Hello%2C%20Codeswot
+[whatsapp-icon]: assets/socials/whatsapp.gif
+[twitter]: https://twitter.com/codeswot/
+[twitter-icon]: assets/socials/twitter.gif
+[linkedin]: https://www.linkedin.com/in/codeswot/
+[linkedin-icon]: assets/socials/linkedin.gif
+[youtube]: https://www.youtube.com/channel/UCcwc81oTwAz2XWGuoUDaW0g/
+[youtube-icon]: assets/socials/youtube.gif
 
-<a class="icon" href="https://www.typescriptlang.org/" target="_blank"><img align="left" alt="Typescirpt" height ="35px" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/ts.svg"></a>
-
-<a class="icon" href="https://go.dev/" target="_blank"><img align="left" alt="GoLang" height ="35px" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/go.svg"></a>
-
-<a href="https://reactjs.org/" target="_blank"> <img align="left" alt="React" height ="35px" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/react.svg"></a>
-
-<a href="https://nodejs.org" target="_blank"><img align="left" alt="Node.js" height ="35px" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/node.svg"></a>
-
-<a href="https://git-scm.com/" target="_blank"> <img src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/git.svg" align="left" alt="git" height='35px'/> </a>
-
-<a href="https://firebase.google.com/" target="_blank"> <img align="left" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/firebase.svg" alt="Firebase" height ="35px"/> </a>
-<a href="https://aws.amazon.com/" target="_blank"> <img align="left" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/aws.svg" alt="AWS" height ="35px"/> </a><a href="https://www.mongodb.com/docs/" target="_blank"> <img src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/mongodb.svg" alt="MongoDB" height='35px'/> </a><a href="https://redis.io/docs/" target="_blank"> <img src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/redis.svg" alt="Redis" height='35px'/> </a>
-<a href="https://www.postgresql.org/docs/" target="_blank"> <img src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/postgress.svg" alt="Postgres" height='35px'/> </a><a href="https://docs.docker.com/" target="_blank"> <img src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/docker.svg" alt="Docker" height='35px'/> </a><a href="https://www.figma.com/" target="_blank"> <img src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/tools/figma.svg" alt="Figma" height='35px'/> </a>
-
-<br>
-
-### 👨‍👩‍👧 Social Accounts
-
-<a href='mailto:elmubarak333@gmail.com'><img align='left' alt="gmail" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/socials/gmail.svg" height='30px' width='30px'/></a>
-
-<a href='https://wa.me/+2349045476209?text=Hello, Codeswot'><img align='left' alt="whatsapp" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/socials/whatsapp.gif" height='35px' width='35px'/></a>
-
-<a href='https://twitter.com/codeswot/'><img align='left' alt="twitter" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/socials/twitter.gif" height='35px' width='35px'/></a>
-
-<a href='https://www.linkedin.com/in/mubarak-sa-eed-ibrahim-ba1385140/'><img align='left' alt="linkedin" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/socials/linkedin.gif" height='35px' width='35px'/></a>
-
-<a href='https://www.youtube.com/channel/UCcwc81oTwAz2XWGuoUDaW0g/'><img align='left' alt="youtube" src="https://raw.githubusercontent.com/codeswot/codeswot/main/assets/socials/youtube.gif" height='35px' width='35px'/></a>
-
-<br/>
-
-### 📊 Github Stats
-
-<a href='https://github.com/codeswot/github-stats-transparent'>
-  
-![Stats Overview](https://github-readme-stats.vercel.app/api?username=codeswot&count_private=true&show_icons=true)
-[![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=codeswot&layout=compact)](https://github.com/anuraghazra/github-readme-stats)
-</a>
-
-<br>
+[github-profile]: https://github.com/codeswot/github-stats-transparent
+[stats-card]: https://github-readme-stats.vercel.app/api?username=codeswot&count_private=true&show_icons=true
+[github-stats-repo]: https://github.com/anuraghazra/github-readme-stats
+[top-langs-card]: https://github-readme-stats.vercel.app/api/top-langs/?username=codeswot&layout=compact

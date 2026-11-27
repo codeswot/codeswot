@@ -10,3 +10,7 @@ coverage/
 *.log
 .DS_Store
 .claude/
+*.tsbuildinfo
+.playwright-mcp/
+pb_data/
+/codeswot

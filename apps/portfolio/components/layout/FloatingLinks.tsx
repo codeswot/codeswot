@@ -1,58 +1,39 @@
-import { Github, Linkedin, Mail, Twitter } from "lucide-react";
+import { Github, Linkedin, Twitter } from 'lucide-react';
+import type { Profile } from '@/lib/portfolio';
 
-interface FloatingLinksProps {
-  githubUrl?: string;
-  twitterUrl?: string;
-  linkedInUrl?: string;
-  email?: string;
-}
+export const socialLinks = (profile: Profile) => [
+  { label: 'GitHub', href: profile.github, Icon: Github },
+  { label: 'Twitter', href: profile.twitter, Icon: Twitter },
+  { label: 'LinkedIn', href: profile.linkedIn, Icon: Linkedin },
+];
 
-export const FloatingLinks = ({ githubUrl, twitterUrl, linkedInUrl, email }: FloatingLinksProps) => {
-  return (
-    <>
-      {/* Fixed Social Links - Bottom Left (Desktop Only) */}
-      <div className="fixed left-6 bottom-0 z-20 hidden lg:flex flex-col items-center space-y-4">
+export const FloatingLinks = ({ profile }: { profile: Profile }) => (
+  <>
+    <div className="fixed left-6 bottom-0 z-20 hidden lg:flex flex-col items-center space-y-4">
+      {socialLinks(profile).map(({ label, href, Icon }) => (
         <a
-          href={githubUrl || "https://github.com/codeswot"}
-          className="p-2 text-gray-400 hover:text-[#64FFDA] transition-all duration-300 hover:scale-105 transform"
-          aria-label="GitHub Profile"
+          key={label}
+          href={href}
+          className="p-2 text-gray-400 hover:text-brand transition-all duration-300 hover:scale-105"
+          aria-label={`${label} Profile`}
         >
-          <Github size={20} />
+          <Icon size={20} />
         </a>
+      ))}
+      <div className="w-px h-24 bg-gray-600" aria-hidden="true" />
+    </div>
+
+    <div className="fixed right-[-5rem] top-32 z-20 hidden lg:flex justify-center items-center">
+      <div className="rotate-90 origin-center hover:scale-105 transition-transform duration-300">
         <a
-          href={twitterUrl || "https://x.com/codeswot"}
-          className="p-2 text-gray-400 hover:text-[#64FFDA] transition-all duration-300 hover:scale-105 transform"
-          aria-label="Twitter Profile"
+          href={`mailto:${profile.email}`}
+          className="text-gray-400 text-sm tracking-widest whitespace-nowrap hover:text-brand transition-colors duration-300"
+          aria-label={`Send email to ${profile.email}`}
         >
-          <Twitter size={20} />
+          {profile.email}
         </a>
-        <a
-          href={linkedInUrl || "https://linkedin.com/in/codeswot"}
-          className="p-2 text-gray-400 hover:text-[#64FFDA] transition-all duration-300 hover:scale-105 transform"
-          aria-label="LinkedIn Profile"
-        >
-          <Linkedin size={20} />
-        </a>
-        <div className="w-px h-24 bg-gray-600" aria-hidden="true"></div>
       </div>
-
-      {/* Fixed Email - Top Right (Desktop Only) */}
-      <div className="fixed right-[-5rem] top-32 z-20 hidden lg:flex justify-center items-center">
-        <div className="transform rotate-90 origin-center hover:scale-105 transition-transform duration-300">
-          <a
-            href={`mailto:${email || "mubarak@codeswot.me"}`}
-            className="text-gray-400 text-sm tracking-widest whitespace-nowrap hover:text-[#64FFDA] transition-colors duration-300"
-            aria-label={`Send email to ${email || "mubarak@codeswot.me"}`}
-          >
-            {email || "mubarak@codeswot.me"}
-          </a>
-        </div>
-        <div
-          className="w-px h-24 bg-gray-600 ml-6 transform rotate-90 origin-center"
-          aria-hidden="true"
-        >
-        </div>
-      </div>
-    </>
-  );
-}; 
+      <div className="w-px h-24 bg-gray-600 ml-6 rotate-90 origin-center" aria-hidden="true" />
+    </div>
+  </>
+);
