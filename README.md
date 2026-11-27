@@ -27,7 +27,7 @@ Design Thinking · Agile · Scrum
 - ❤️ I love Bitcoin ⛓
 - 👨🏻‍💻 Most of my projects are available on [GitHub][github-repos]
 - 💬 Ask me anything tech-related — I am happy to help
-- 📫 Feel free to ping me on [Twitter][twitter] and [LinkedIn][linkedin]
+- 📫 Feel free to ping me on [X][x] and [LinkedIn][linkedin]
 - 🎥 Watch my videos on [YouTube][youtube] 😋 (Coming soon!)
 - 📚 When I am free, I read, write tech articles, and swim — check out my
   [Blog Posts][medium]
@@ -54,9 +54,9 @@ Design Thinking · Agile · Scrum
 
 ## 👨‍👩‍👧 Social Accounts
 
-[![Gmail][gmail-icon]][gmail]
+[![Proton Mail][protonmail-icon]][protonmail]
 [![WhatsApp][whatsapp-icon]][whatsapp]
-[![Twitter][twitter-icon]][twitter]
+[![X][x-icon]][x]
 [![LinkedIn][linkedin-icon]][linkedin]
 [![YouTube][youtube-icon]][youtube]
 
@@ -104,16 +104,16 @@ Design Thinking · Agile · Scrum
 [figma]: https://www.figma.com/
 [figma-icon]: assets/tools/figma.svg
 
-[gmail]: mailto:elmubarak333@gmail.com
-[gmail-icon]: assets/socials/gmail.svg
+[protonmail]: mailto:codeswot@proton.me
+[protonmail-icon]: assets/socials/protonmail.svg
 [whatsapp]: https://wa.me/+2348106859478?text=Hello%2C%20Codeswot
-[whatsapp-icon]: assets/socials/whatsapp.gif
-[twitter]: https://twitter.com/codeswot/
-[twitter-icon]: assets/socials/twitter.gif
+[whatsapp-icon]: assets/socials/whatsapp.svg
+[x]: https://x.com/codeswot
+[x-icon]: assets/socials/x.svg
 [linkedin]: https://www.linkedin.com/in/codeswot/
-[linkedin-icon]: assets/socials/linkedin.gif
+[linkedin-icon]: assets/socials/linkedin.svg
 [youtube]: https://www.youtube.com/channel/UCcwc81oTwAz2XWGuoUDaW0g/
-[youtube-icon]: assets/socials/youtube.gif
+[youtube-icon]: assets/socials/youtube.svg
 
 [github-profile]: https://github.com/codeswot/github-stats-transparent
 [stats-card]: https://github-readme-stats.vercel.app/api?username=codeswot&count_private=true&show_icons=true
