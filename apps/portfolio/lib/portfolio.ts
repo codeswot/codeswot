@@ -136,7 +136,7 @@ export interface StoredPortfolio {
 
 export const DEFAULT_PROFILE: Profile = {
   about: '',
-  email: 'mubarak@codeswot.me',
+  email: 'mubarak@codeswot.dev',
   favoriteTools: ['Flutter', 'ReactJs', 'NodeJs'],
   footTag: 'Built with coffee ☕, ReactJs and fun stuff by codeswot',
   github: 'https://github.com/codeswot',
