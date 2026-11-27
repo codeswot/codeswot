@@ -1,0 +1,58 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { Chat } from '@/components/layout/Chat';
+import { FloatingLinks } from '@/components/layout/FloatingLinks';
+import { Navigation } from '@/components/layout/Navigation';
+import { RevealObserver } from '@/components/layout/RevealObserver';
+import { About } from '@/components/sections/About';
+import { Contact } from '@/components/sections/Contact';
+import { Experience } from '@/components/sections/Experience';
+import { Home } from '@/components/sections/Home';
+import { Projects } from '@/components/sections/Projects';
+import { getPortfolio } from '@/lib/db';
+import type { Portfolio } from '@/lib/portfolio';
+
+export const PortfolioView = ({
+  initial,
+  initialRenderedAt,
+}: {
+  initial: Portfolio;
+  initialRenderedAt: string;
+}) => {
+  const [portfolio, setPortfolio] = useState(initial);
+  const [renderedAt, setRenderedAt] = useState(initialRenderedAt);
+
+  useEffect(() => {
+    let active = true;
+    void getPortfolio().then(
+      (fresh) => {
+        if (!active) return;
+        setPortfolio(fresh);
+        setRenderedAt(new Date().toISOString());
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const { profile, quotes, mentors, experience, projects } = portfolio;
+
+  return (
+    <div className="min-h-screen relative">
+      <RevealObserver />
+      <FloatingLinks profile={profile} />
+      <Navigation resume={profile.resume} />
+      <main>
+        <Home profile={profile} quotes={quotes} />
+        <About profile={profile} mentors={mentors} />
+        <Experience experience={experience} renderedAt={renderedAt} />
+        <Projects projects={projects} />
+        <Contact profile={profile} year={new Date(renderedAt).getUTCFullYear()} />
+      </main>
+      <Chat avatar={profile.profilePhoto} />
+    </div>
+  );
+};
