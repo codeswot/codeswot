@@ -87,6 +87,21 @@ describe('toChatMessage', () => {
       created: '2026-11-12T10:00:00.000Z',
     });
   });
+
+  test('preserves replyTo when set', () => {
+    const converted = toChatMessage({
+      id: 'm2',
+      collectionId: 'messages',
+      collectionName: 'messages',
+      chat: 'c1',
+      content: 'reply body',
+      sender: 'owner',
+      kind: 'text',
+      replyTo: 'm1',
+      created: '2026-11-12 10:01:00.000Z',
+    });
+    expect(converted.replyTo).toBe('m1');
+  });
 });
 
 describe('message predicates', () => {

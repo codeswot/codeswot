@@ -50,15 +50,17 @@ func BindWithOptions(app core.App, sender Sender, options Options) {
 			return event.Next()
 		}
 		chatID := event.Record.GetString("chat")
+		senderName := chatDisplayName(app, chatID)
 		body := truncateRunes(event.Record.GetString("content"), previewMaxRunes)
+		title := "New message from " + senderName
 		dispatch(Notification{
-			Title:   "New message from " + shortChatName(chatID),
+			Title:   title,
 			Body:    body,
 			Channel: "chats",
 			Data: map[string]string{
 				"type":   "chat",
 				"chatId": chatID,
-				"title":  "New message from " + shortChatName(chatID),
+				"title":  title,
 				"body":   body,
 			},
 		})
@@ -72,7 +74,7 @@ func BindWithOptions(app core.App, sender Sender, options Options) {
 		chatID := event.Record.GetString("chat")
 		callID := event.Record.Id
 		title := "Incoming voice call"
-		body := shortChatName(chatID) + " is calling"
+		body := chatDisplayName(app, chatID) + " is calling"
 		dispatch(Notification{
 			Title:        title,
 			Body:         body,
@@ -140,6 +142,17 @@ func sendToAllTokens(ctx context.Context, app core.App, sender Sender, base Noti
 		}
 		app.Logger().Error("send push notification", "platform", record.GetString("platform"), "error", err)
 	}
+}
+
+func chatDisplayName(app core.App, chatID string) string {
+	if chatID != "" {
+		if chat, err := app.FindRecordById("chats", chatID); err == nil {
+			if name := strings.TrimSpace(chat.GetString("name")); name != "" {
+				return name
+			}
+		}
+	}
+	return shortChatName(chatID)
 }
 
 func shortChatName(chatID string) string {

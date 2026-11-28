@@ -9,6 +9,7 @@ export interface ChatMessage {
   content: string;
   sender: Sender;
   kind: MessageKind;
+  replyTo?: string;
   created: string;
 }
 
@@ -17,6 +18,7 @@ export interface MessageRecord extends StoredRecord {
   content: string;
   sender: Sender;
   kind: MessageKind;
+  replyTo?: string;
   created: string;
 }
 
@@ -30,12 +32,14 @@ export const toChatMessage = ({
   content,
   sender,
   kind,
+  replyTo,
   created,
 }: MessageRecord): ChatMessage => ({
   id,
   content,
   sender,
   kind,
+  ...(replyTo ? { replyTo } : {}),
   created: fromStoredDate(created),
 });
 

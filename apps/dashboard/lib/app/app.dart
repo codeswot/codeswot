@@ -42,6 +42,10 @@ class DashboardApp extends StatelessWidget {
         RepositoryProvider(create: (_) => InboxRepository(backend)),
         RepositoryProvider(create: (_) => ChatRepository(backend)),
         RepositoryProvider(create: (_) => PushRepository(backend)),
+        RepositoryProvider(
+          create: (_) => PushService(),
+          dispose: (service) => service.status.dispose(),
+        ),
         RepositoryProvider.value(value: backend),
       ],
       child: BlocProvider(
@@ -151,7 +155,7 @@ class _PushCoordinator extends StatefulWidget {
 }
 
 class _PushCoordinatorState extends State<_PushCoordinator> {
-  final PushService _push = PushService();
+  PushService? _push;
   PushRepository? _repository;
   bool _initialized = false;
 
@@ -160,11 +164,13 @@ class _PushCoordinatorState extends State<_PushCoordinator> {
     super.didChangeDependencies();
     if (_initialized) return;
     _initialized = true;
+    final push = context.read<PushService>();
     final repository = context.read<PushRepository>();
     final calls = context.read<CallsCubit>();
+    _push = push;
     _repository = repository;
     unawaited(
-      _push.start(
+      push.start(
         repository: repository,
         onForegroundCall: (payload) {
           if (payload.callId.isNotEmpty) {
@@ -187,8 +193,11 @@ class _PushCoordinatorState extends State<_PushCoordinator> {
 
   @override
   void dispose() {
+    final push = _push;
     final repository = _repository;
-    if (repository != null) unawaited(_push.stop(repository));
+    if (push != null && repository != null) {
+      unawaited(push.stop(repository));
+    }
     super.dispose();
   }
 

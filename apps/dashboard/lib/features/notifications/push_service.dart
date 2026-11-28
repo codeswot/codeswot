@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:codeswot_dashboard/backend/backend.dart';
 import 'package:codeswot_dashboard/features/notifications/notification_payload.dart';
 import 'package:codeswot_dashboard/features/notifications/push_repository.dart';
 import 'package:codeswot_dashboard/firebase_options.dart';
+import 'package:equatable/equatable.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -11,6 +13,23 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:logging/logging.dart';
 
 final _logger = Logger('push');
+
+enum PushRegistrationState { idle, registering, registered, failed }
+
+final class PushStatus extends Equatable {
+  const new({
+    this.state = PushRegistrationState.idle,
+    this.tokenPreview = '',
+    this.error = '',
+  });
+
+  final PushRegistrationState state;
+  final String tokenPreview;
+  final String error;
+
+  @override
+  List<Object> get props => [state, tokenPreview, error];
+}
 
 const _chatsChannel = AndroidNotificationChannel(
   'chats',
@@ -61,6 +80,7 @@ class PushService {
     }
   }
 
+  final ValueNotifier<PushStatus> status = ValueNotifier(const PushStatus());
   final FlutterLocalNotificationsPlugin _local =
       FlutterLocalNotificationsPlugin();
   StreamSubscription<String>? _tokenSubscription;
@@ -74,7 +94,15 @@ class PushService {
     required void Function(NotificationPayload payload) onOpen,
     required void Function(NotificationPayload payload) onForegroundCall,
   }) async {
-    if (_started || !await initializeFirebase()) return;
+    if (_started) return;
+    status.value = const PushStatus(state: PushRegistrationState.registering);
+    if (!await initializeFirebase()) {
+      status.value = const PushStatus(
+        state: PushRegistrationState.failed,
+        error: 'Firebase could not initialize on this device.',
+      );
+      return;
+    }
     _started = true;
 
     try {
@@ -111,6 +139,40 @@ class PushService {
       await messaging.register();
     } on Object catch (error, stackTrace) {
       _logger.warning('push setup failed', error, stackTrace);
+      status.value = PushStatus(
+        state: PushRegistrationState.failed,
+        error: readableError(error),
+      );
+    }
+  }
+
+  Future<void> refreshRegistration(PushRepository repository) async {
+    status.value = const PushStatus(state: PushRegistrationState.registering);
+    if (!await initializeFirebase()) {
+      status.value = const PushStatus(
+        state: PushRegistrationState.failed,
+        error: 'Firebase could not initialize on this device.',
+      );
+      return;
+    }
+    try {
+      await _requestPermissions();
+      final androidPlugin = _local
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      await androidPlugin?.requestNotificationsPermission();
+      await FirebaseMessaging.instance.register();
+      if (_registeredToken.isNotEmpty) {
+        await _syncToken(repository, _registeredToken);
+      }
+    } on Object catch (error, stackTrace) {
+      _logger.warning('push re-registration failed', error, stackTrace);
+      status.value = PushStatus(
+        state: PushRegistrationState.failed,
+        tokenPreview: _previewToken(_registeredToken),
+        error: readableError(error),
+      );
     }
   }
 
@@ -124,6 +186,7 @@ class PushService {
     _openedSubscription = null;
     final token = _registeredToken;
     _registeredToken = '';
+    status.value = const PushStatus();
     if (token.isNotEmpty) {
       try {
         await repository.unregisterToken(token);
@@ -197,8 +260,17 @@ class PushService {
         platform: _platformName(),
         deviceName: defaultTargetPlatform.name,
       );
+      status.value = PushStatus(
+        state: PushRegistrationState.registered,
+        tokenPreview: _previewToken(token),
+      );
     } on Object catch (error, stackTrace) {
       _logger.warning('failed to register device token', error, stackTrace);
+      status.value = PushStatus(
+        state: PushRegistrationState.failed,
+        tokenPreview: _previewToken(token),
+        error: readableError(error),
+      );
     }
   }
 
@@ -259,4 +331,8 @@ class PushService {
     TargetPlatform.macOS => 'macos',
     _ => 'android',
   };
+
+  String _previewToken(String token) => token.length <= 12
+      ? token
+      : '${token.substring(0, 6)}…${token.substring(token.length - 4)}';
 }

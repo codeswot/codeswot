@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { isRingingForVisitor, type CallPhase, type CallRecord } from '@/lib/call';
-import { endCall, startCall, watchCalls } from '@/lib/db';
+import { endCall, findRingingCallForVisitor, startCall, watchCalls } from '@/lib/db';
 import { VoiceCall, type VoiceCallEvent } from '@/lib/voice-call';
 
 const PHASE_FOR_EVENT: Record<VoiceCallEvent, CallPhase> = {
@@ -27,6 +27,12 @@ export const useVoiceCall = (chatId: string | null) => {
 
   useEffect(() => {
     if (!chatId) return;
+    void findRingingCallForVisitor(chatId)
+      .then((ringing) => {
+        if (!ringing || callRef.current) return;
+        setIncoming((previous) => previous ?? ringing);
+      })
+      .catch(() => undefined);
     return watchCalls(chatId, (call) => {
       const active = callRef.current;
       if (active?.callId === call.id) {

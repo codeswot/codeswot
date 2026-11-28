@@ -76,6 +76,14 @@ const registerVisitor = async () => {
 const hasVisitorSession = () =>
   pocketbase.authStore.isValid && pocketbase.authStore.record?.collectionName === 'visitors';
 
+export const hasStoredVisitorSession = (): boolean => {
+  if (typeof window === 'undefined') return false;
+  return (
+    hasVisitorSession() ||
+    parseVisitorCredentials(localStorage.getItem(VISITOR_STORAGE_KEY)) !== null
+  );
+};
+
 const refreshVisitorSession = async () => {
   try {
     await visitors().authRefresh();
@@ -129,6 +137,7 @@ export const subscribeToMessages = (
   chatId: string,
   onChange: (messages: ChatMessage[]) => void,
   onError: () => void,
+  onLoaded?: () => void,
 ) => {
   const messages = pocketbase.collection('messages');
   const filter = pocketbase.filter('chat = {:chat}', { chat: chatId });
@@ -145,11 +154,12 @@ export const subscribeToMessages = (
     { filter },
   );
 
-  void subscription
-    .then(() => messages.getFullList<MessageRecord>({ filter, sort: 'created,@rowid' }))
+  void messages
+    .getFullList<MessageRecord>({ filter, sort: 'created,@rowid' })
     .then((loaded) => {
       current = mergeMessages(loaded.map(toChatMessage), current);
       onChange(current);
+      onLoaded?.();
     })
     .catch(onError);
 
@@ -173,6 +183,17 @@ export const startCall = async (chatId: string): Promise<string> => {
 
 export const findCall = async (callId: string) =>
   toCall(await pocketbase.collection('calls').getOne<StoredCall>(callId));
+
+export const findRingingCallForVisitor = async (chatId: string): Promise<CallRecord | null> => {
+  const result = await pocketbase.collection('calls').getList<StoredCall>(1, 1, {
+    sort: '-created',
+    filter: pocketbase.filter('chat = {:chat} && status = "ringing" && caller = "owner"', {
+      chat: chatId,
+    }),
+  });
+  const record = result.items[0];
+  return record ? toCall(record) : null;
+};
 
 export const callIceServers = async (callId: string): Promise<RTCIceServer[]> => {
   const { iceServers } = await pocketbase.send<{ iceServers: RTCIceServer[] }>(

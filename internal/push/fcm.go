@@ -153,25 +153,31 @@ func buildMessagePayload(note Notification) map[string]any {
 		aps["interruption-level"] = "time-sensitive"
 	}
 
-	return map[string]any{
-		"message": map[string]any{
-			"token": note.Token,
-			"notification": map[string]string{
-				"title": note.Title,
-				"body":  note.Body,
+	message := map[string]any{
+		"notification": map[string]string{
+			"title": note.Title,
+			"body":  note.Body,
+		},
+		"data":    note.Data,
+		"android": android,
+		"apns": map[string]any{
+			"headers": map[string]string{
+				"apns-priority":  "10",
+				"apns-push-type": "alert",
 			},
-			"data":    note.Data,
-			"android": android,
-			"apns": map[string]any{
-				"headers": map[string]string{
-					"apns-priority":  "10",
-					"apns-push-type": "alert",
-				},
-				"payload": map[string]any{
-					"aps": aps,
-				},
+			"payload": map[string]any{
+				"aps": aps,
 			},
 		},
+	}
+	if strings.Contains(note.Token, ":") {
+		message["token"] = note.Token
+	} else {
+		message["fid"] = note.Token
+	}
+
+	return map[string]any{
+		"message": message,
 	}
 }
 

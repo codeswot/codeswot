@@ -53,7 +53,7 @@ func TestClientSendBuildsHighPriorityCallPayloadAndDetectsUnregisteredToken(t *t
 	)
 
 	err := client.Send(context.Background(), Notification{
-		Token:        "device-1",
+		Token:        "c1234567890abcdef12345",
 		Title:        "Incoming voice call",
 		Body:         "Visitor abcdef is calling",
 		Channel:      "calls",
@@ -69,8 +69,11 @@ func TestClientSendBuildsHighPriorityCallPayloadAndDetectsUnregisteredToken(t *t
 	}
 
 	msg := captured["message"].(map[string]any)
-	if msg["token"] != "device-1" {
-		t.Fatalf("unexpected token: %v", msg["token"])
+	if msg["fid"] != "c1234567890abcdef12345" {
+		t.Fatalf("unexpected fid: %v", msg["fid"])
+	}
+	if _, hasToken := msg["token"]; hasToken {
+		t.Fatalf("expected fid-targeted message not to set token: %v", msg)
 	}
 	android := msg["android"].(map[string]any)
 	if android["ttl"] != "60s" || android["priority"] != "HIGH" {
@@ -80,6 +83,17 @@ func TestClientSendBuildsHighPriorityCallPayloadAndDetectsUnregisteredToken(t *t
 	aps := apns["payload"].(map[string]any)["aps"].(map[string]any)
 	if aps["interruption-level"] != "time-sensitive" {
 		t.Fatalf("expected time-sensitive interruption-level, got %v", aps)
+	}
+
+	if err := client.Send(context.Background(), Notification{Token: "bk3RNwTe3H0:APA91bLegacyToken", Title: "Hi", Body: "Legacy"}); err != nil {
+		t.Fatalf("unexpected legacy token error: %v", err)
+	}
+	legacyMsg := captured["message"].(map[string]any)
+	if legacyMsg["token"] != "bk3RNwTe3H0:APA91bLegacyToken" {
+		t.Fatalf("unexpected legacy token: %v", legacyMsg["token"])
+	}
+	if _, hasFid := legacyMsg["fid"]; hasFid {
+		t.Fatalf("expected token-targeted message not to set fid: %v", legacyMsg)
 	}
 
 	status = http.StatusNotFound

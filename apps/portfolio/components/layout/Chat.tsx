@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
+  Bell,
+  BellOff,
   Maximize2,
   MessageCircle,
   Mic,
   MicOff,
   Minimize2,
   Phone,
+  PhoneIncoming,
   PhoneOff,
   Send,
   X,
@@ -15,28 +18,137 @@ import {
 import { Button } from '@/components/ui/button';
 import { formatMessageTime, isCall, isFromOwner, type ChatMessage } from '@/lib/chat';
 import { callPhaseLabel } from '@/lib/call';
-import { openChat, sendMessage, subscribeToMessages } from '@/lib/db';
+import { hasStoredVisitorSession, openChat, sendMessage, subscribeToMessages } from '@/lib/db';
 import { useVoiceCall } from './useVoiceCall';
 
 const iconButtonClass =
   'hover:bg-brand/10 text-gray-400 hover:text-brand transition-colors duration-200 h-7 w-7 p-0 rounded-md';
 
-const useChatSession = () => {
+const showBrowserNotice = (
+  title: string,
+  body: string,
+  tag: string,
+  onClick: () => void,
+) => {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  try {
+    const notice = new Notification(title, { body, tag });
+    notice.onclick = () => {
+      window.focus();
+      onClick();
+      notice.close();
+    };
+  } catch {
+    return;
+  }
+};
+
+const useRingtone = (active: boolean) => {
+  useEffect(() => {
+    if (!active || typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext;
+    if (!AudioCtx) return;
+    let context: AudioContext | null = null;
+    try {
+      context = new AudioCtx();
+    } catch {
+      return;
+    }
+
+    const chime = () => {
+      if (!context || context.state === 'closed') return;
+      if (context.state === 'suspended') {
+        void context.resume().catch(() => undefined);
+      }
+      const now = context.currentTime;
+      for (const [offset, freq] of [
+        [0, 659.25],
+        [0.18, 880],
+      ] as const) {
+        const osc = context.createOscillator();
+        const gain = context.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + offset);
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + offset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.28);
+        osc.connect(gain);
+        gain.connect(context.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.3);
+      }
+    };
+
+    chime();
+    const timer = setInterval(chime, 2200);
+    return () => {
+      clearInterval(timer);
+      void context?.close().catch(() => undefined);
+    };
+  }, [active]);
+};
+
+const useChatSession = (
+  shouldConnect: boolean,
+  isOpen: boolean,
+  onOwnerMessage: (message: ChatMessage) => void,
+) => {
   const [chatId, setChatId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [ready, setReady] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
-  const markUnavailable = () => setUnavailable(true);
+  const isOpenRef = useRef(isOpen);
+  const onOwnerMessageRef = useRef(onOwnerMessage);
+  const knownIdsRef = useRef<Set<string>>(new Set());
+  const initialLoadedRef = useRef(false);
 
   useEffect(() => {
-    openChat().then(setChatId).catch(markUnavailable);
-  }, []);
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  useEffect(() => {
+    onOwnerMessageRef.current = onOwnerMessage;
+  }, [onOwnerMessage]);
+
+  useEffect(() => {
+    if (!shouldConnect || chatId) return;
+    openChat()
+      .then(setChatId)
+      .catch(() => {
+        setUnavailable(true);
+        setReady(true);
+      });
+  }, [shouldConnect, chatId]);
 
   useEffect(() => {
     if (!chatId) return;
-    return subscribeToMessages(chatId, setMessages, markUnavailable);
+    return subscribeToMessages(
+      chatId,
+      (next) => {
+        if (initialLoadedRef.current) {
+          for (const msg of next) {
+            if (!knownIdsRef.current.has(msg.id) && isFromOwner(msg) && !isCall(msg)) {
+              if (!isOpenRef.current || document.hidden) {
+                onOwnerMessageRef.current(msg);
+              }
+            }
+          }
+        }
+        knownIdsRef.current = new Set(next.map((msg) => msg.id));
+        setMessages(next);
+      },
+      () => {
+        setUnavailable(true);
+        setReady(true);
+      },
+      () => {
+        initialLoadedRef.current = true;
+        setReady(true);
+      },
+    );
   }, [chatId]);
 
-  return { chatId, messages, unavailable };
+  return { chatId, messages, loading: !ready && messages.length === 0 && !unavailable, unavailable };
 };
 
 const useScrollToLatest = (trigger: unknown) => {
@@ -61,7 +173,13 @@ const CallDivider = ({ message }: { message: ChatMessage }) => (
   </div>
 );
 
-const MessageBubble = ({ message }: { message: ChatMessage }) => {
+const MessageBubble = ({
+  message,
+  replyTarget,
+}: {
+  message: ChatMessage;
+  replyTarget?: ChatMessage;
+}) => {
   const fromOwner = isFromOwner(message);
   return (
     <div className={`flex ${fromOwner ? 'justify-start' : 'justify-end'}`}>
@@ -71,8 +189,22 @@ const MessageBubble = ({ message }: { message: ChatMessage }) => {
         }`}
       >
         <span className="sr-only">{fromOwner ? 'Codeswot said' : 'You said'}</span>
+        {replyTarget && (
+          <div
+            className={`mb-2 rounded border-l-2 px-2 py-1 text-xs ${
+              fromOwner
+                ? 'border-brand bg-navy/50 text-gray-300'
+                : 'border-navy/60 bg-navy/15 text-navy/90'
+            }`}
+          >
+            <p className="font-semibold">
+              {isFromOwner(replyTarget) ? 'Mubarak Ibrahim' : 'You'}
+            </p>
+            <p className="truncate">{replyTarget.content}</p>
+          </div>
+        )}
         <p className="leading-relaxed">{message.content}</p>
-        <time className="text-xs opacity-70 mt-1">{formatMessageTime(message.created)}</time>
+        <time className="text-xs opacity-70 mt-1 block">{formatMessageTime(message.created)}</time>
       </div>
     </div>
   );
@@ -104,12 +236,16 @@ const CallButton = ({
 const ChatHeader = ({
   avatar,
   expanded,
+  alertsEnabled,
+  onToggleAlerts,
   onToggleExpanded,
   onClose,
   callButton,
 }: {
   avatar: string;
   expanded: boolean;
+  alertsEnabled: boolean;
+  onToggleAlerts?: () => void;
   onToggleExpanded: () => void;
   onClose: () => void;
   callButton: ReactNode;
@@ -126,6 +262,18 @@ const ChatHeader = ({
     </div>
     <div className="flex items-center space-x-1">
       {callButton}
+      {onToggleAlerts && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onToggleAlerts}
+          className={`${iconButtonClass} ${alertsEnabled ? 'text-brand' : ''}`}
+          aria-label={alertsEnabled ? 'Browser notifications enabled' : 'Enable browser notifications'}
+          title={alertsEnabled ? 'Notifications enabled' : 'Enable call & message alerts'}
+        >
+          {alertsEnabled ? <Bell size={14} /> : <BellOff size={14} />}
+        </Button>
+      )}
       <Button
         variant="ghost"
         size="sm"
@@ -261,26 +409,131 @@ const CallBar = ({ call }: { call: ReturnType<typeof useVoiceCall> }) => {
   );
 };
 
+const FloatingCallPrompt = ({
+  call,
+  avatar,
+  onOpenChat,
+}: {
+  call: ReturnType<typeof useVoiceCall>;
+  avatar: string;
+  onOpenChat: () => void;
+}) => {
+  if (call.incoming) {
+    return (
+      <div
+        role="alert"
+        className="fixed bottom-20 right-4 z-50 w-72 rounded-xl border border-brand bg-navy p-4 shadow-2xl"
+      >
+        <div className="flex items-center gap-3">
+          <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-brand bg-brand/10 text-brand">
+            <img
+              src={avatar}
+              alt=""
+              className="h-11 w-11 rounded-full object-cover opacity-90"
+            />
+            <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-navy">
+              <PhoneIncoming size={11} />
+            </span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-white">Mubarak Ibrahim</p>
+            <p className="text-xs text-brand">Incoming voice call…</p>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={call.decline}
+            className="h-8 flex-1 border border-red-400/30 text-red-300 hover:bg-red-500/10"
+          >
+            Decline
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => {
+              call.accept();
+              onOpenChat();
+            }}
+            className="h-8 flex-1 bg-brand text-navy hover:bg-brand/90"
+          >
+            Answer
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  if (!call.inCall) return null;
+  return (
+    <div
+      role="status"
+      className="fixed bottom-20 right-4 z-50 flex items-center gap-2 rounded-full border border-brand/50 bg-navy px-3 py-2 shadow-xl"
+    >
+      <Phone size={14} className="text-brand" aria-hidden="true" />
+      <button
+        type="button"
+        onClick={onOpenChat}
+        className="text-xs font-medium text-white hover:text-brand"
+      >
+        {callPhaseLabel(call.phase)}
+      </button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={call.toggleMute}
+        className={iconButtonClass}
+        aria-label={call.muted ? 'Unmute microphone' : 'Mute microphone'}
+      >
+        {call.muted ? <MicOff size={14} /> : <Mic size={14} />}
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={call.hangUp}
+        className="h-6 w-6 p-0 text-red-400 hover:bg-red-500/10"
+        aria-label="End call"
+      >
+        <PhoneOff size={14} />
+      </Button>
+    </div>
+  );
+};
+
 const ChatWindow = ({
   avatar,
   expanded,
+  alertsEnabled,
+  onToggleAlerts,
   onToggleExpanded,
   onClose,
+  chatId,
+  messages,
+  loading,
+  unavailable,
+  call,
 }: {
   avatar: string;
   expanded: boolean;
+  alertsEnabled: boolean;
+  onToggleAlerts?: () => void;
   onToggleExpanded: () => void;
   onClose: () => void;
+  chatId: string | null;
+  messages: ChatMessage[];
+  loading: boolean;
+  unavailable: boolean;
+  call: ReturnType<typeof useVoiceCall>;
 }) => {
-  const { chatId, messages, unavailable } = useChatSession();
-  const call = useVoiceCall(chatId);
   const endRef = useScrollToLatest(messages.length);
+  const byId = new Map(messages.map((message) => [message.id, message]));
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden rounded-lg border border-brand bg-navy shadow-2xl">
       <ChatHeader
         avatar={avatar}
         expanded={expanded}
+        alertsEnabled={alertsEnabled}
+        onToggleAlerts={onToggleAlerts}
         onToggleExpanded={onToggleExpanded}
         onClose={onClose}
         callButton={
@@ -293,8 +546,13 @@ const ChatWindow = ({
         }
       />
       <CallBar call={call} />
-      <audio ref={call.speakerRef} autoPlay className="hidden" />
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4" role="log">
+        {loading && (
+          <div className="space-y-3 animate-pulse" aria-busy="true">
+            <div className="h-10 w-3/4 rounded-lg bg-brand/10" />
+            <div className="ml-auto h-8 w-1/2 rounded-lg bg-brand/20" />
+          </div>
+        )}
         {unavailable && (
           <p className="text-gray-400 text-sm text-center">Chat is unavailable right now.</p>
         )}
@@ -302,7 +560,11 @@ const ChatWindow = ({
           isCall(message) ? (
             <CallDivider key={message.id} message={message} />
           ) : (
-            <MessageBubble key={message.id} message={message} />
+            <MessageBubble
+              key={message.id}
+              message={message}
+              replyTarget={message.replyTo ? byId.get(message.replyTo) : undefined}
+            />
           ),
         )}
         <div ref={endRef} />
@@ -325,14 +587,60 @@ const useModalDialog = (open: boolean) => {
 export const Chat = ({ avatar }: { avatar: string }) => {
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const [shouldConnect, setShouldConnect] = useState(() => hasStoredVisitorSession());
+  const [alertsEnabled, setAlertsEnabled] = useState(
+    () => typeof Notification !== 'undefined' && Notification.permission === 'granted',
+  );
   const dialogRef = useModalDialog(open);
+  const announcedCallRef = useRef('');
+
+  const openChatDialog = () => {
+    setShouldConnect(true);
+    setOpen(true);
+    setUnread(0);
+  };
+
   const close = () => {
     setOpen(false);
     setExpanded(false);
   };
 
+  const { chatId, messages, loading, unavailable } = useChatSession(
+    shouldConnect || open,
+    open,
+    (message) => {
+      if (!open) setUnread((count) => count + 1);
+      showBrowserNotice('Mubarak Ibrahim', message.content, `chat-${message.id}`, openChatDialog);
+    },
+  );
+  const call = useVoiceCall(chatId);
+  useRingtone(Boolean(call.incoming));
+
+  useEffect(() => {
+    const incoming = call.incoming;
+    if (!incoming || announcedCallRef.current === incoming.id) return;
+    announcedCallRef.current = incoming.id;
+    if (!open || document.hidden) {
+      showBrowserNotice(
+        'Incoming voice call',
+        'Mubarak Ibrahim is calling you',
+        `call-${incoming.id}`,
+        openChatDialog,
+      );
+    }
+  }, [call.incoming, open]);
+
+  const supportsAlerts = typeof Notification !== 'undefined';
+  const toggleAlerts = async () => {
+    if (!supportsAlerts) return;
+    const permission = await Notification.requestPermission();
+    setAlertsEnabled(permission === 'granted');
+  };
+
   return (
     <>
+      <audio ref={call.speakerRef} autoPlay className="hidden" />
       <dialog
         ref={dialogRef}
         aria-labelledby="chat-title"
@@ -349,23 +657,35 @@ export const Chat = ({ avatar }: { avatar: string }) => {
           <ChatWindow
             avatar={avatar}
             expanded={expanded}
+            alertsEnabled={alertsEnabled}
+            onToggleAlerts={supportsAlerts ? () => void toggleAlerts() : undefined}
             onToggleExpanded={() => setExpanded((previous) => !previous)}
             onClose={close}
+            chatId={chatId}
+            messages={messages}
+            loading={loading}
+            unavailable={unavailable}
+            call={call}
           />
         )}
       </dialog>
+      {!open && <FloatingCallPrompt call={call} avatar={avatar} onOpenChat={openChatDialog} />}
       <Button
-        onClick={() => setOpen(true)}
+        onClick={openChatDialog}
         className={`fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-brand text-navy hover:bg-brand/90 shadow-lg hover:shadow-[0_0_24px_rgba(100,255,218,0.4)] hover:-translate-y-0.5 active:scale-95 transition-[transform,background-color,box-shadow,opacity] duration-200 ${
           open ? 'opacity-0 pointer-events-none' : ''
         }`}
         aria-label="Open chat"
         aria-haspopup="dialog"
       >
-        <span
-          className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full animate-pulse border-2 border-white"
-          aria-hidden="true"
-        />
+        {(unread > 0 || call.incoming) && (
+          <span
+            className="absolute -top-1 -right-1 flex min-w-5 h-5 px-1 items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full animate-pulse border-2 border-white"
+            aria-hidden="true"
+          >
+            {call.incoming ? '!' : unread}
+          </span>
+        )}
         <MessageCircle size={22} />
       </Button>
     </>

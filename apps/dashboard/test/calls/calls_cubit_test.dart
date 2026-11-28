@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:codeswot_dashboard/features/calls/call_api.dart';
 import 'package:codeswot_dashboard/features/calls/call_media.dart';
@@ -249,5 +251,56 @@ void main() {
       cubit.expand();
     },
     verify: (cubit) => expect(cubit.state.minimized, isFalse),
+  );
+
+  test(
+    'serializes realtime updates while accept is still connecting media',
+    () async {
+      final connectGate = Completer<void>();
+      var connectFinished = false;
+      when(() => media.connect('call1')).thenAnswer((_) async {
+        await connectGate.future;
+        connectFinished = true;
+      });
+      when(() => media.receive(_remote)).thenAnswer((_) async {
+        expect(connectFinished, isTrue);
+      });
+      when(() => api.find('call1')).thenAnswer((_) async => _ringing);
+
+      final cubit = build();
+      await cubit.start();
+      pushUpdate(_ringing);
+      final acceptFuture = cubit.accept();
+      pushUpdate(_ringing);
+      await Future<void>.delayed(Duration.zero);
+
+      verifyNever(() => media.receive(any()));
+      expect(cubit.state.phase, CallPhase.connecting);
+
+      connectGate.complete();
+      await acceptFuture;
+
+      expect(cubit.state.phase, CallPhase.connected);
+      verify(() => media.receive(_remote)).called(1);
+      verifyNever(() => api.end(any()));
+      await cubit.close();
+    },
+  );
+
+  blocTest<CallsCubit, CallsState>(
+    'keeps connected phase when duplicate call updates arrive',
+    build: build,
+    act: (cubit) async {
+      when(() => api.find('call1')).thenAnswer((_) async => _ringing);
+      await cubit.start();
+      pushUpdate(_ringing);
+      await cubit.accept();
+      pushUpdate(_ringing);
+      await Future<void>.delayed(Duration.zero);
+    },
+    verify: (cubit) {
+      expect(cubit.state.phase, CallPhase.connected);
+      verify(() => media.receive(_remote)).called(1);
+    },
   );
 }

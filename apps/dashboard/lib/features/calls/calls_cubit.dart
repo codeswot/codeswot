@@ -6,6 +6,7 @@ import 'package:codeswot_dashboard/features/calls/call_media.dart';
 import 'package:codeswot_dashboard/features/calls/call_models.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 final class CallsState extends Equatable {
@@ -74,11 +75,20 @@ typedef CallMediaFactory = CallMedia Function();
 class CallsCubit extends Cubit<CallsState> {
   new(this._api, this._newMedia) : super(const CallsState());
 
+  static final Logger _log = Logger('codeswot.calls');
+
   final CallApi _api;
   final CallMediaFactory _newMedia;
   CallMedia? _media;
   RemoteTrack? _received;
   UnsubscribeFunc? _unsubscribe;
+  Future<void> _operations = Future<void>.value();
+
+  Future<void> _enqueue(Future<void> Function() step) {
+    final next = _operations.then((_) => step());
+    _operations = next.catchError((Object _) {});
+    return next;
+  }
 
   Future<void> start() async {
     try {
@@ -102,7 +112,11 @@ class CallsCubit extends Cubit<CallsState> {
   void _onCallChanged(CallRecord call) {
     if (isClosed) return;
     if (state.activeId == call.id) {
-      unawaited(_followActive(call));
+      if (!call.isOpen) {
+        unawaited(_reset());
+        return;
+      }
+      unawaited(_enqueue(() => _followActiveNow(call)));
       return;
     }
     if (!state.inCall && call.ringingForOwner) {
@@ -136,7 +150,7 @@ class CallsCubit extends Cubit<CallsState> {
   Future<void> accept() async {
     final incoming = state.incoming;
     if (incoming == null || state.inCall) return;
-    await _join(incoming.id);
+    await _join(incoming.id, initial: incoming);
   }
 
   Future<void> decline() async {
@@ -150,20 +164,31 @@ class CallsCubit extends Cubit<CallsState> {
     }
   }
 
-  Future<void> _join(String callId) async {
+  Future<void> _join(String callId, {CallRecord? initial}) async {
     final media = _newMedia();
     _media = media;
     _received = null;
-    emit(CallsState(activeId: callId, phase: CallPhase.connecting));
-    try {
-      await media.connect(callId);
-      await _followActive(await _api.find(callId));
-    } on Object catch (error) {
-      await _fail(error);
-    }
+    emit(
+      CallsState(
+        activeId: callId,
+        active: initial,
+        phase: CallPhase.connecting,
+      ),
+    );
+    await _enqueue(() async {
+      if (isClosed || state.activeId != callId) return;
+      try {
+        await media.connect(callId);
+        if (isClosed || state.activeId != callId) return;
+        await _followActiveNow(await _api.find(callId));
+      } on Object catch (error, stackTrace) {
+        _log.warning('Call join failed', error, stackTrace);
+        await _fail(error);
+      }
+    });
   }
 
-  Future<void> _followActive(CallRecord call) async {
+  Future<void> _followActiveNow(CallRecord call) async {
     if (isClosed || state.activeId != call.id) return;
     if (!call.isOpen) {
       await _reset();
@@ -171,13 +196,18 @@ class CallsCubit extends Cubit<CallsState> {
     }
     final remote = call.remoteFor(CallSide.owner);
     final media = _media;
-    if (remote == null || media == null || remote == _received) {
+    if (remote == null || media == null) {
       emit(state.copyWith(active: call, phase: CallPhase.waiting));
+      return;
+    }
+    if (remote == _received) {
+      emit(state.copyWith(active: call));
       return;
     }
     _received = remote;
     try {
       await media.receive(remote);
+      if (isClosed || state.activeId != call.id) return;
       emit(
         state.copyWith(
           active: call,
@@ -185,7 +215,8 @@ class CallsCubit extends Cubit<CallsState> {
           connectedAt: state.connectedAt ?? DateTime.now(),
         ),
       );
-    } on Object catch (error) {
+    } on Object catch (error, stackTrace) {
+      _log.warning('Call receive failed', error, stackTrace);
       await _fail(error);
     }
   }

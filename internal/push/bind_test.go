@@ -128,4 +128,18 @@ func TestPushHooksDispatchForVisitorEventsAndCleanStaleTokens(t *testing.T) {
 	if len(sender.sent) != 3 {
 		t.Fatalf("expected imported message not to trigger push, got %d", len(sender.sent))
 	}
+
+	chat.Set("name", "Alex Rivera")
+	if err := app.Save(chat); err != nil {
+		t.Fatal(err)
+	}
+	saveRecord(t, app, "messages", map[string]any{
+		"chat":    chat.Id,
+		"sender":  "visitor",
+		"kind":    "text",
+		"content": "Renamed push check",
+	})
+	if len(sender.sent) != 4 || sender.sent[3].Title != "New message from Alex Rivera" {
+		t.Fatalf("expected renamed visitor in push title, got %+v", sender.sent)
+	}
 }
