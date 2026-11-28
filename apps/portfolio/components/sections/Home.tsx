@@ -86,7 +86,8 @@ export const Home = ({ profile, quotes }: { profile: Profile; quotes: Quote[] })
           <TerminalDots />
           <div className="p-4 sm:p-6 lg:p-8 font-mono h-[500px] sm:h-[520px] lg:h-[450px] flex flex-col justify-between">
             <div className="text-brand text-sm sm:text-base lg:text-lg leading-relaxed whitespace-pre-line">
-              {`$ ${profile.introHeader}\n\n${profile.intro}`}
+              <h1 className="font-normal">$ {profile.introHeader}</h1>
+              <p className="mt-5">{profile.intro}</p>
               <div className="mt-4">
                 $ &quot;{typed}&quot;
                 {cursorVisible && (

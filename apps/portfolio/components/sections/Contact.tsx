@@ -6,6 +6,7 @@ import { socialLinks } from '@/components/layout/FloatingLinks';
 import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import type { Profile } from '@/lib/portfolio';
+import { EXTRA_PROFILES } from '@/lib/seo';
 import { ContactForm } from './ContactForm';
 import { SectionHeading } from './SectionHeading';
 
@@ -24,7 +25,7 @@ const SocialIcons = ({
         key={label}
         href={href}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="me noopener noreferrer"
         aria-label={`${label} Profile`}
         role="listitem"
         className={`border border-brand/25 rounded-full hover:border-brand hover:bg-brand hover:text-navy hover:-translate-y-0.5 hover:shadow-[0_0_20px_-4px_rgba(100,255,218,0.45)] transition-[transform,border-color,background-color,color,box-shadow] duration-200 ${linkClassName}`}
@@ -149,6 +150,29 @@ export const Contact = ({ profile, year }: { profile: Profile; year: number }) =
           className="text-center text-gray-500 text-sm reveal"
           style={{ animationDelay: '320ms' }}
         >
+          <div className="mb-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-mono text-gray-400">
+            <span>Mubarak Saeed Ibrahim (Codeswot)</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href={`mailto:${profile.email}`}
+              className="hover:text-brand transition-colors duration-200"
+            >
+              {profile.email}
+            </a>
+            {EXTRA_PROFILES.map(({ label, href }) => (
+              <span key={label} className="inline-flex items-center gap-3">
+                <span aria-hidden="true">·</span>
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="me noopener noreferrer"
+                  className="hover:text-brand transition-colors duration-200"
+                >
+                  {label}
+                </a>
+              </span>
+            ))}
+          </div>
           <p className="mb-2">{profile.footTag}</p>
           <p className="mb-4">{year}</p>
         </div>
