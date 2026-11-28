@@ -99,7 +99,7 @@ const Logo = () => (
   <a
     href="#home"
     aria-label="Codeswot - Home"
-    className="flex items-center select-none font-mono text-2xl text-brand hover:scale-105 transition-transform duration-300"
+    className="flex items-center select-none font-mono text-2xl text-brand hover:opacity-90 transition-opacity duration-200"
   >
     <span className="font-bold">{'{'}</span>
     <span className="font-extrabold">C</span>
@@ -113,7 +113,7 @@ const MenuToggle = ({ open, onToggle }: { open: boolean; onToggle: () => void })
     variant="ghost"
     size="sm"
     onClick={onToggle}
-    className="md:hidden hover:bg-brand/10 hover:scale-105 transition-all duration-300"
+    className="md:hidden hover:bg-brand/10 transition-colors duration-200"
     aria-label={open ? 'Close menu' : 'Open menu'}
     aria-expanded={open}
   >
@@ -156,7 +156,7 @@ export const Navigation = ({ resume }: { resume: string }) => {
       )}
 
       <nav
-        className="fixed top-0 left-0 right-0 z-30 bg-navy/95 backdrop-blur-sm border-b border-brand/20"
+        className="fixed top-0 left-0 right-0 z-30 bg-navy/85 backdrop-blur-md border-b border-white/10"
         aria-label="Main navigation"
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
@@ -169,7 +169,7 @@ export const Navigation = ({ resume }: { resume: string }) => {
                   section={section}
                   highlighted={highlighted === index}
                   onClick={closeMenu}
-                  className="hover:scale-105 transition-all duration-300 text-sm"
+                  className="transition-colors duration-200 text-sm"
                 />
               ))}
               <Button
@@ -186,11 +186,11 @@ export const Navigation = ({ resume }: { resume: string }) => {
         </div>
 
         <div
-          className={`md:hidden absolute top-full left-4 right-4 transition-all duration-500 ease-in-out z-40 ${
+          className={`md:hidden absolute top-full left-4 right-4 transition-[opacity,transform,visibility] duration-300 ease-out z-40 ${
             menuOpen ? 'opacity-100 translate-y-2 visible' : 'opacity-0 -translate-y-4 invisible'
           }`}
         >
-          <div className="bg-navy/90 backdrop-blur-lg border border-brand/30 rounded-xl shadow-2xl px-6 py-6 space-y-4">
+          <div className="bg-navy-deep/95 backdrop-blur-lg border border-brand/30 rounded-xl shadow-2xl px-6 py-6 space-y-4">
             <div className="space-y-3">
               {NAV_SECTIONS.map((section) => (
                 <NavLink
@@ -198,7 +198,7 @@ export const Navigation = ({ resume }: { resume: string }) => {
                   section={section}
                   highlighted={false}
                   onClick={closeMenu}
-                  className="block w-full text-left hover:scale-[1.02] transition-all duration-300 py-3 px-2 rounded-lg hover:bg-brand/10"
+                  className="block w-full text-left transition-colors duration-200 py-3 px-2 rounded-lg hover:bg-brand/10"
                 />
               ))}
             </div>

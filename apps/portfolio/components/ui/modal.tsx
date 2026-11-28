@@ -9,11 +9,11 @@ interface ModalProps {
   title: ReactNode;
   closeLabel?: string;
   footer?: ReactNode;
-  size?: 'sm' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   children: ReactNode;
 }
 
-const SIZE_CLASS = { sm: 'modal-sm', lg: 'modal-lg' } as const;
+const SIZE_CLASS = { sm: 'modal-sm', md: 'modal-md', lg: 'modal-lg' } as const;
 
 export const Modal = ({
   open,
@@ -21,7 +21,7 @@ export const Modal = ({
   title,
   closeLabel = 'Close',
   footer,
-  size = 'lg',
+  size = 'md',
   children,
 }: ModalProps) => {
   const ref = useRef<HTMLDialogElement>(null);
@@ -48,20 +48,20 @@ export const Modal = ({
     >
       {open && (
         <>
-          <div className="flex items-center justify-between px-5 py-3 border-b border-brand/20">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-white/10">
             <div id={titleId} className="text-white font-semibold truncate pr-3">
               {title}
             </div>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-brand hover:scale-105 transition-all duration-300 h-7 w-7 flex items-center justify-center rounded flex-shrink-0"
+              className="text-gray-400 hover:text-brand hover:bg-white/10 transition-colors duration-200 h-8 w-8 flex items-center justify-center rounded-lg flex-shrink-0"
               aria-label={closeLabel}
             >
               <X size={16} />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto">{children}</div>
-          {footer && <div className="px-5 py-3 border-t border-brand/20">{footer}</div>}
+          {footer && <div className="px-6 py-4 border-t border-white/10 bg-navy/40">{footer}</div>}
         </>
       )}
     </dialog>

@@ -36,45 +36,151 @@ html:has(dialog[open], [data-scroll-lock]) {
 
   * {
     @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 255, 218, 0.25) #0f1722;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: #0f1722;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 255, 218, 0.22);
+    border-radius: 9999px;
+    border: 2px solid #0f1722;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 255, 218, 0.45);
   }
 
   body {
-    font-family: Arial, Helvetica, sans-serif;
-    @apply bg-navy text-white;
+    font-family:
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      sans-serif;
+    @apply bg-navy text-white antialiased;
+  }
+
+  ::selection {
+    background-color: rgba(100, 255, 218, 0.22);
+    color: #64ffda;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
 @layer components {
-  .reveal {
-    @apply opacity-0 translate-y-8 transition-all duration-1000 motion-reduce:transition-none;
+  .hero-glow {
+    background-image: radial-gradient(
+      ellipse 65% 50% at 50% 8%,
+      rgba(100, 255, 218, 0.025),
+      transparent 62%
+    );
   }
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
   [data-visible] .reveal {
-    @apply opacity-100 translate-y-0;
+    animation-name: reveal-up;
+    animation-duration: 650ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
   }
 
   .modal {
-    @apply bg-navy text-white border border-brand shadow-2xl overflow-hidden rounded-lg p-0;
+    @apply bg-navy-deep/95 text-white border border-brand/25 shadow-2xl overflow-hidden rounded-xl p-0 backdrop-blur-xl;
   }
   .modal[open] {
     @apply flex flex-col;
+    animation: modal-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .modal-sm {
-    @apply w-[calc(100%-2rem)] max-w-md;
+    @apply w-[calc(100%-2rem)] max-w-md max-h-[85vh];
+  }
+  .modal-md {
+    @apply w-[calc(100%-2rem)] max-w-2xl max-h-[85vh];
   }
   .modal-lg {
-    @apply fixed inset-4 m-0 w-auto h-auto max-w-none max-h-none md:inset-x-0 md:inset-y-10 md:mx-auto md:max-w-5xl;
+    @apply w-[calc(100%-2rem)] max-w-5xl max-h-[88vh];
   }
   .modal::backdrop {
-    @apply bg-black/60 backdrop-blur-sm;
+    @apply bg-navy-deep/75 backdrop-blur-md;
+    animation: backdrop-in 200ms ease-out both;
   }
 
   .chat-dialog {
     @apply fixed inset-4 m-0 h-auto w-auto max-h-none max-w-none overflow-visible bg-transparent p-0 text-white md:inset-auto md:bottom-20 md:right-2 md:h-96 md:w-80;
   }
+  .chat-dialog[open] {
+    animation: modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
   .chat-dialog-expanded {
     @apply md:inset-4 md:h-auto md:w-auto;
   }
   .chat-dialog::backdrop {
-    @apply bg-black/20 backdrop-blur-sm;
+    @apply bg-black/30 backdrop-blur-sm;
+    animation: backdrop-in 180ms ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  [data-visible] .reveal {
+    animation: none;
+  }
+  .modal[open],
+  .modal::backdrop,
+  .chat-dialog[open],
+  .chat-dialog::backdrop {
+    animation: none;
   }
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CardTrigger } from '@/components/ui/card-trigger';
 import { Modal } from '@/components/ui/modal';
@@ -8,19 +9,78 @@ import type { Project } from '@/lib/portfolio';
 import { LinkList } from './LinkList';
 import { SectionHeading } from './SectionHeading';
 
-const STAGGER_MS = 200;
+const STAGGER_MS = 90;
+const FEATURED_PROJECT_LIMIT = 6;
+const CARD_TECH_LIMIT = 4;
 
-const TechList = ({ project, className }: { project: Project; className: string }) => (
-  <div className="flex flex-wrap gap-1" role="list" aria-label="Technologies used">
-    {project.technologies.map((tech) => (
-      <span
-        key={tech.id}
-        className={`px-2 py-1 text-brand text-xs rounded ${className}`}
-        role="listitem"
-      >
-        {tech.name}
-      </span>
-    ))}
+const TechList = ({
+  project,
+  className,
+  limit,
+}: {
+  project: Project;
+  className: string;
+  limit?: number;
+}) => {
+  const items = limit ? project.technologies.slice(0, limit) : project.technologies;
+  const remaining = limit ? Math.max(0, project.technologies.length - limit) : 0;
+
+  return (
+    <div className="flex flex-wrap gap-1.5" role="list" aria-label="Technologies used">
+      {items.map((tech) => (
+        <span
+          key={tech.id}
+          className={`px-2 py-0.5 text-brand font-mono text-xs rounded-md ${className}`}
+          role="listitem"
+        >
+          {tech.name}
+        </span>
+      ))}
+      {remaining > 0 && (
+        <span className="px-2 py-0.5 text-gray-400 font-mono text-xs rounded-md bg-white/5 border border-white/10">
+          +{remaining}
+        </span>
+      )}
+    </div>
+  );
+};
+
+const ProjectBanner = ({
+  project,
+  alt,
+  heightClass,
+}: {
+  project: Project;
+  alt: string;
+  heightClass: string;
+}) => (
+  <div className={`relative ${heightClass} overflow-hidden bg-navy border-b border-brand/15`}>
+    {project.cover ? (
+      <>
+        <img
+          src={project.cover}
+          alt={alt}
+          className="h-full w-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-105"
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy via-navy/25 to-transparent"
+          aria-hidden="true"
+        />
+      </>
+    ) : (
+      <div className="relative flex h-full w-full items-end bg-navy p-5" aria-hidden="true">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(circle at 1px 1px, #64FFDA 1px, transparent 0)',
+            backgroundSize: '20px 20px',
+          }}
+        />
+        <span className="relative font-mono text-xs tracking-wider text-brand/80 truncate">
+          {'>'} {project.title}
+        </span>
+      </div>
+    )}
   </div>
 );
 
@@ -34,31 +94,35 @@ const ProjectCard = ({
   onOpen: () => void;
 }) => (
   <article
-    className="group relative bg-navy rounded-lg overflow-hidden transform-gpu hover:scale-[1.01] transition-transform duration-300 cursor-pointer reveal focus-within:ring-2 focus-within:ring-brand/50"
-    style={{ transitionDelay: `${index * STAGGER_MS}ms` }}
+    className="group relative flex flex-col rounded-lg border border-brand/20 bg-navy overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/50 focus-within:ring-2 focus-within:ring-brand/50 reveal"
+    style={{ animationDelay: `${index * STAGGER_MS}ms` }}
   >
-    <div className="relative overflow-hidden bg-black rounded-lg">
-      <img
-        src={project.cover ?? '/placeholder.svg'}
-        alt={`${project.title} project screenshot`}
-        className="w-full h-40 object-cover transition-transform duration-500 transform-gpu group-hover:scale-[1.02] rounded-lg"
-      />
-      <div
-        className="pointer-events-none absolute inset-0 bg-black/60 backdrop-blur-md rounded-lg"
-        aria-hidden="true"
-      />
-      <div className="absolute bottom-4 left-4 right-4">
-        <h3 className="text-lg font-semibold text-white mb-2 hover:text-brand transition-colors duration-300">
+    <ProjectBanner
+      project={project}
+      alt={`${project.title} project screenshot`}
+      heightClass="h-44"
+    />
+    <div className="flex flex-1 flex-col p-5">
+      <div className="flex items-start justify-between gap-2 mb-2">
+        <h3 className="text-lg font-semibold text-white group-hover:text-brand transition-colors duration-200">
           <CardTrigger onOpen={onOpen} label={`View details for ${project.title} project`}>
             {project.title}
           </CardTrigger>
         </h3>
-        <p className="text-gray-300 mb-3 text-sm leading-relaxed line-clamp-3">
-          {project.description}
-        </p>
+        <ArrowUpRight
+          size={16}
+          aria-hidden="true"
+          className="mt-1 flex-shrink-0 text-gray-400 transition-[color,transform] duration-200 group-hover:text-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
+      </div>
+      <p className="text-gray-300 mb-4 text-sm leading-relaxed line-clamp-3">
+        {project.description}
+      </p>
+      <div className="mt-auto pt-2">
         <TechList
           project={project}
-          className="bg-brand/20 hover:scale-[1.02] transition-transform duration-300"
+          className="bg-brand/10 border border-brand/20"
+          limit={CARD_TECH_LIMIT}
         />
       </div>
     </div>
@@ -66,43 +130,46 @@ const ProjectCard = ({
 );
 
 const ProjectTile = ({ project, onOpen }: { project: Project; onOpen: () => void }) => (
-  <article className="group relative focus-within:ring-2 focus-within:ring-brand/50 bg-navy-deep border border-brand/20 rounded-lg overflow-hidden hover:border-brand/50 transition-all duration-300 cursor-pointer">
-    <div className="relative overflow-hidden bg-black">
-      <img
-        src={project.cover ?? '/placeholder.svg'}
-        alt={`${project.title} screenshot`}
-        className="w-full h-32 object-cover transition-transform duration-500 group-hover:scale-105"
-      />
-    </div>
-    <div className="p-4 space-y-3">
-      <h3 className="text-base font-semibold text-white group-hover:text-brand transition-colors duration-300">
-        <CardTrigger onOpen={onOpen} label={`View details for ${project.title}`}>
-          {project.title}
-        </CardTrigger>
-      </h3>
-      <p className="text-gray-400 text-sm leading-relaxed">{project.description}</p>
-      <TechList project={project} className="bg-brand/15" />
+  <article className="group relative flex flex-col rounded-lg border border-brand/20 bg-navy overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/50 focus-within:ring-2 focus-within:ring-brand/50">
+    <ProjectBanner project={project} alt={`${project.title} screenshot`} heightClass="h-32" />
+    <div className="flex flex-1 flex-col p-4 space-y-3">
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-base font-semibold text-white group-hover:text-brand transition-colors duration-200">
+          <CardTrigger onOpen={onOpen} label={`View details for ${project.title}`}>
+            {project.title}
+          </CardTrigger>
+        </h3>
+        <ArrowUpRight
+          size={15}
+          aria-hidden="true"
+          className="mt-0.5 flex-shrink-0 text-gray-400 transition-[color,transform] duration-200 group-hover:text-brand group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        />
+      </div>
+      <p className="text-gray-300 text-sm leading-relaxed line-clamp-3">{project.description}</p>
+      <div className="mt-auto pt-1">
+        <TechList
+          project={project}
+          className="bg-brand/10 border border-brand/20"
+          limit={CARD_TECH_LIMIT}
+        />
+      </div>
     </div>
   </article>
 );
 
 const ProjectDetail = ({ project }: { project: Project }) => (
   <>
-    <div className="relative bg-black">
-      <img
-        src={project.cover ?? '/placeholder.svg'}
-        alt={`${project.title} screenshot`}
-        className="w-full max-h-[40vh] object-cover"
-      />
-    </div>
-    <div className="px-5 py-5 space-y-4">
-      <p className="text-gray-300 leading-relaxed whitespace-pre-line">{project.description}</p>
+    <ProjectBanner project={project} alt={`${project.title} screenshot`} heightClass="h-56" />
+    <div className="px-6 py-5 space-y-5">
+      <p className="text-gray-200 text-sm leading-relaxed whitespace-pre-line">
+        {project.description}
+      </p>
       {project.technologies.length > 0 && (
         <div>
-          <h4 className="text-brand text-xs font-semibold mb-2 uppercase tracking-wide">
+          <h4 className="text-brand text-xs font-semibold mb-3 uppercase tracking-wider font-mono">
             Technologies
           </h4>
-          <TechList project={project} className="bg-brand/15" />
+          <TechList project={project} className="bg-brand/10 border border-brand/25" />
         </div>
       )}
       <LinkList links={project.links} />
@@ -113,16 +180,17 @@ const ProjectDetail = ({ project }: { project: Project }) => (
 export const Projects = ({ projects }: { projects: Project[] }) => {
   const [showAll, setShowAll] = useState(false);
   const [active, setActive] = useState<Project | null>(null);
+  const featured = projects.slice(0, FEATURED_PROJECT_LIMIT);
 
   return (
     <section id="projects" data-reveal className="py-32 px-6" aria-labelledby="projects-heading">
-      <div className="max-w-6xl mx-auto px-8 lg:px-24">
+      <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-24">
         <SectionHeading id="projects-heading" number="03">
           Projects
         </SectionHeading>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {projects.map((project, index) => (
+          {featured.map((project, index) => (
             <ProjectCard
               key={project.id}
               project={project}
@@ -132,14 +200,14 @@ export const Projects = ({ projects }: { projects: Project[] }) => {
           ))}
         </div>
 
-        <div className="text-center reveal delay-[400ms]">
+        <div className="text-center reveal" style={{ animationDelay: '250ms' }}>
           <Button
             onClick={() => setShowAll(true)}
             variant="brand"
-            className="px-6 py-2"
+            className="px-6 py-2 font-mono"
             aria-label="Show more projects"
           >
-            {'>'} Show More_
+            {`> View All Projects (${projects.length})_`}
           </Button>
         </div>
       </div>
@@ -147,6 +215,7 @@ export const Projects = ({ projects }: { projects: Project[] }) => {
       <Modal
         open={showAll && active === null}
         onClose={() => setShowAll(false)}
+        size="lg"
         title={
           <>
             <span className="text-brand">{'>'} 03.</span> All Projects
@@ -154,7 +223,7 @@ export const Projects = ({ projects }: { projects: Project[] }) => {
         }
         closeLabel="Close projects list"
       >
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 px-5 py-5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 px-6 py-6">
           {projects.map((project) => (
             <ProjectTile key={project.id} project={project} onOpen={() => setActive(project)} />
           ))}
@@ -169,6 +238,7 @@ export const Projects = ({ projects }: { projects: Project[] }) => {
       <Modal
         open={active !== null}
         onClose={() => setActive(null)}
+        size="md"
         title={
           <>
             <span className="text-brand">{'>'} </span>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { formatDuration, formatPeriod } from './experience';
+import { descriptionPoints, formatDuration, formatPeriod } from './experience';
 
 const date = (iso: string) => new Date(iso);
 
@@ -55,5 +55,25 @@ describe('formatPeriod', () => {
         now,
       ),
     ).toBe('Jan 2020 - Feb 2020 · 1 mo');
+  });
+});
+
+describe('descriptionPoints', () => {
+  test('returns a single paragraph without bullets', () => {
+    expect(descriptionPoints('Built scalable Flutter apps.')).toEqual([
+      'Built scalable Flutter apps.',
+    ]);
+  });
+
+  test('strips bullet markers and ignores blank lines', () => {
+    expect(
+      descriptionPoints(
+        '• Lead 10-12 developers\n\n- Architect NestJS backends\r\n  * Deploy with Dokploy\n  ',
+      ),
+    ).toEqual(['Lead 10-12 developers', 'Architect NestJS backends', 'Deploy with Dokploy']);
+  });
+
+  test('returns an empty list for empty input', () => {
+    expect(descriptionPoints('   \n  ')).toEqual([]);
   });
 });

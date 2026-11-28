@@ -34,3 +34,14 @@ export const formatPeriod = (
   const endLabel = item.current ? 'Present' : item.end ? monthYear.format(end) : '';
   return `${monthYear.format(start)} - ${endLabel} · ${formatDuration(start, end)}`;
 };
+
+export const descriptionPoints = (description: string): string[] =>
+  description
+    .split(/\r?\n/)
+    .map((line) =>
+      line
+        .trim()
+        .replace(/^[•\-*]\s*/, '')
+        .trim(),
+    )
+    .filter((line) => line.length > 0);

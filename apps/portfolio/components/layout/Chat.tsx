@@ -19,7 +19,7 @@ import { openChat, sendMessage, subscribeToMessages } from '@/lib/db';
 import { useVoiceCall } from './useVoiceCall';
 
 const iconButtonClass =
-  'hover:bg-brand/10 text-gray-400 hover:text-brand hover:scale-105 transition-all duration-300 h-6 w-6 p-0';
+  'hover:bg-brand/10 text-gray-400 hover:text-brand transition-colors duration-200 h-7 w-7 p-0 rounded-md';
 
 const useChatSession = () => {
   const [chatId, setChatId] = useState<string | null>(null);
@@ -356,7 +356,7 @@ export const Chat = ({ avatar }: { avatar: string }) => {
       </dialog>
       <Button
         onClick={() => setOpen(true)}
-        className={`fixed bottom-2 right-2 z-50 w-14 h-14 rounded-full bg-brand text-navy hover:bg-brand/90 shadow-lg hover:scale-105 transition-all duration-300 ${
+        className={`fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-brand text-navy hover:bg-brand/90 shadow-lg hover:shadow-[0_0_24px_rgba(100,255,218,0.4)] hover:-translate-y-0.5 active:scale-95 transition-[transform,background-color,box-shadow,opacity] duration-200 ${
           open ? 'opacity-0 pointer-events-none' : ''
         }`}
         aria-label="Open chat"

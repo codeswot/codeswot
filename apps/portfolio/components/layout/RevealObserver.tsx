@@ -11,7 +11,7 @@ export const RevealObserver = () => {
           if (entry.target instanceof HTMLElement) entry.target.dataset.visible = '';
           observer.unobserve(entry.target);
         }),
-      { threshold: 0.1, rootMargin: '0px 0px -100px 0px' },
+      { threshold: 0.08, rootMargin: '0px 0px -60px 0px' },
     );
     document.querySelectorAll('[data-reveal]').forEach((section) => observer.observe(section));
     return () => observer.disconnect();

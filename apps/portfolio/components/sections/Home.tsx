@@ -61,10 +61,7 @@ const TerminalDots = () => (
   <div className="flex items-center px-3 sm:px-4 py-2 sm:py-3 border-b border-brand">
     <div className="flex space-x-2" aria-hidden="true">
       {['bg-red-500', 'bg-yellow-500', 'bg-green-500'].map((color) => (
-        <div
-          key={color}
-          className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${color} rounded-full hover:scale-105 transition-transform duration-300`}
-        />
+        <div key={color} className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${color} rounded-full`} />
       ))}
     </div>
   </div>
@@ -78,15 +75,19 @@ export const Home = ({ profile, quotes }: { profile: Profile; quotes: Quote[] })
   return (
     <section
       id="home"
-      className="min-h-screen flex items-start md:items-center justify-center px-4 sm:px-6 pt-32"
+      className="relative overflow-hidden min-h-screen flex items-start md:items-center justify-center px-4 sm:px-6 pt-32"
     >
-      <div className="max-w-4xl mx-auto w-full px-4 sm:px-8 lg:px-24">
-        <div className="border border-brand rounded-lg overflow-hidden bg-navy hover:scale-[1.005] transition-transform duration-500">
+      <div
+        className="hero-glow pointer-events-none absolute -inset-x-24 -top-24 bottom-0"
+        aria-hidden="true"
+      />
+      <div className="relative z-10 max-w-4xl mx-auto w-full px-4 sm:px-8 lg:px-24">
+        <div className="border border-brand rounded-lg overflow-hidden bg-navy">
           <TerminalDots />
           <div className="p-4 sm:p-6 lg:p-8 font-mono h-[500px] sm:h-[520px] lg:h-[450px] flex flex-col justify-between">
             <div className="text-brand text-sm sm:text-base lg:text-lg leading-relaxed whitespace-pre-line">
               {`$ ${profile.introHeader}\n\n${profile.intro}`}
-              <div className="mt-3 sm:mt-4">
+              <div className="mt-4">
                 $ &quot;{typed}&quot;
                 {cursorVisible && (
                   <span className="bg-brand text-navy" aria-hidden="true">
@@ -97,12 +98,12 @@ export const Home = ({ profile, quotes }: { profile: Profile; quotes: Quote[] })
             </div>
 
             <div className="space-y-4 sm:space-y-6">
-              <div className="text-brand/60 text-xs sm:text-sm mt-1">--- {quote.author}</div>
+              <div className="text-brand/70 text-xs sm:text-sm">--- {quote.author}</div>
               <div className="flex justify-center sm:justify-end">
                 <Button
                   asChild
                   variant="brand"
-                  className="hover:scale-[1.02] px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-mono w-full sm:w-auto"
+                  className="px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-mono w-full sm:w-auto"
                 >
                   <a href="#about" aria-label="Learn more about me">
                     {'>'} Know me_
