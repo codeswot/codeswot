@@ -37,8 +37,12 @@ void main() {
           invocation.positionalArguments.first as void Function(CallRecord);
       return () async {};
     });
+    when(() => api.findRinging()).thenAnswer((_) async => null);
     when(() => media.connect(any())).thenAnswer((_) async {});
     when(() => media.receive(any())).thenAnswer((_) async {});
+    when(() => media.setSpeaker(enabled: any(named: 'enabled'))).thenAnswer(
+      (_) async {},
+    );
     when(() => media.close()).thenAnswer((_) async {});
     when(() => api.end(any())).thenAnswer((_) async {});
   });
@@ -56,7 +60,27 @@ void main() {
   );
 
   blocTest<CallsCubit, CallsState>(
-    'answering connects and receives the visitor audio',
+    'start surfaces an already-ringing visitor call',
+    build: () {
+      when(() => api.findRinging()).thenAnswer((_) async => _ringing);
+      return build();
+    },
+    act: (cubit) => cubit.start(),
+    verify: (cubit) => expect(cubit.state.incoming, _ringing),
+  );
+
+  blocTest<CallsCubit, CallsState>(
+    'inspectCall loads a ringing call from a notification',
+    build: () {
+      when(() => api.find('call1')).thenAnswer((_) async => _ringing);
+      return build();
+    },
+    act: (cubit) => cubit.inspectCall('call1'),
+    verify: (cubit) => expect(cubit.state.incoming, _ringing),
+  );
+
+  blocTest<CallsCubit, CallsState>(
+    'answering connects, sets connectedAt, and receives the visitor audio',
     build: build,
     act: (cubit) async {
       when(() => api.find('call1')).thenAnswer((_) async => _ringing);
@@ -69,6 +93,7 @@ void main() {
       verify(() => media.receive(_remote)).called(1);
       expect(cubit.state.phase, CallPhase.connected);
       expect(cubit.state.activeId, 'call1');
+      expect(cubit.state.connectedAt, isNotNull);
     },
   );
 
@@ -193,5 +218,36 @@ void main() {
         ..toggleMute();
     },
     verify: (cubit) => expect(cubit.state.muted, isFalse),
+  );
+
+  blocTest<CallsCubit, CallsState>(
+    'toggleSpeaker updates state and media speaker setting',
+    build: build,
+    act: (cubit) async {
+      when(() => api.find('call1')).thenAnswer((_) async => _ringing);
+      await cubit.start();
+      pushUpdate(_ringing);
+      await cubit.accept();
+      await cubit.toggleSpeaker();
+    },
+    verify: (cubit) {
+      verify(() => media.setSpeaker(enabled: true)).called(1);
+      expect(cubit.state.speakerOn, isTrue);
+    },
+  );
+
+  blocTest<CallsCubit, CallsState>(
+    'minimize and expand toggle minimized during an active call',
+    build: build,
+    act: (cubit) async {
+      when(() => api.find('call1')).thenAnswer((_) async => _ringing);
+      await cubit.start();
+      pushUpdate(_ringing);
+      await cubit.accept();
+      cubit.minimize();
+      expect(cubit.state.minimized, isTrue);
+      cubit.expand();
+    },
+    verify: (cubit) => expect(cubit.state.minimized, isFalse),
   );
 }

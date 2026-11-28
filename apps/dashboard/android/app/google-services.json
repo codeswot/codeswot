@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "886657193194",
+    "firebase_url": "https://codeswot-default-rtdb.firebaseio.com",
+    "project_id": "codeswot",
+    "storage_bucket": "codeswot.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:886657193194:android:6ba8e9243539fd27d33393",
+        "android_client_info": {
+          "package_name": "dev.codeswot.app.codeswot"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "886657193194-un338v72nk26d5r2lrcb4n9l43q3rl0c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuUUr1DwS-TZeeejq6dNCYmR9ms1mb4Mw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "886657193194-un338v72nk26d5r2lrcb4n9l43q3rl0c.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "886657193194-p1t3taqtmh9oj255prd9olo0sthvm9o5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.geeksaxis.codeswot"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

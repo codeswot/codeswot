@@ -9,6 +9,7 @@ import (
 	"github.com/codeswot/codeswot/internal/calls"
 	"github.com/codeswot/codeswot/internal/firebaseimport"
 	"github.com/codeswot/codeswot/internal/hooks"
+	"github.com/codeswot/codeswot/internal/push"
 	_ "github.com/codeswot/codeswot/migrations"
 )
 
@@ -17,6 +18,7 @@ func main() {
 	migratecmd.MustRegister(app, app.RootCmd, migratecmd.Config{Automigrate: false})
 	hooks.Register(app, hooks.ConfigFromEnv())
 	calls.Bind(app, calls.NewSFU(calls.ConfigFromEnv()))
+	push.Bind(app, push.NewClient(push.ConfigFromEnv()))
 	app.RootCmd.AddCommand(firebaseimport.Command(app))
 
 	if err := app.Start(); err != nil {

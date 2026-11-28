@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:codeswot_dashboard/features/calls/call_api.dart';
 import 'package:codeswot_dashboard/features/calls/call_models.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 
 abstract interface class CallMedia {
@@ -10,6 +11,8 @@ abstract interface class CallMedia {
   Future<void> receive(RemoteTrack track);
 
   void setMuted({required bool muted});
+
+  Future<void> setSpeaker({required bool enabled});
 
   Future<void> close();
 }
@@ -104,6 +107,16 @@ class WebRtcCallMedia implements CallMedia {
   void setMuted({required bool muted}) {
     for (final track in _microphone?.getAudioTracks() ?? <MediaStreamTrack>[]) {
       track.enabled = !muted;
+    }
+  }
+
+  @override
+  Future<void> setSpeaker({required bool enabled}) async {
+    if (kIsWeb || defaultTargetPlatform == TargetPlatform.macOS) return;
+    try {
+      await Helper.setSpeakerphoneOn(enabled);
+    } on Object {
+      return;
     }
   }
 

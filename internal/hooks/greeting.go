@@ -22,7 +22,7 @@ func Greeting(pick func(count int) int) string {
 
 func bindGreeting(app core.App) {
 	app.OnRecordAfterCreateSuccess("chats").BindFunc(func(event *core.RecordEvent) error {
-		if greetingSkipped(event.Context) {
+		if IsImport(event.Context) {
 			return event.Next()
 		}
 		messages, err := event.App.FindCollectionByNameOrId("messages")

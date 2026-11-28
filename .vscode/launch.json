@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "dashboard",
+      "cwd": "apps/dashboard",
+      "program": "lib/main.dart",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": ["--dart-define=BACKEND_URL=https://api.codeswot.dev"]
+    },
+    {
+      "name": "dashboard (profile mode)",
+      "cwd": "apps/dashboard",
+      "program": "lib/main.dart",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "toolArgs": ["--dart-define=BACKEND_URL=https://api.codeswot.dev"]
+    },
+    {
+      "name": "dashboard (release mode)",
+      "cwd": "apps/dashboard",
+      "program": "lib/main.dart",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "toolArgs": ["--dart-define=BACKEND_URL=https://api.codeswot.dev"]
+    },
+    {
+      "name": "dashboard (local backend)",
+      "cwd": "apps/dashboard",
+      "program": "lib/main.dart",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": ["--dart-define=BACKEND_URL=http://127.0.0.1:8090"]
+    }
+  ]
+}

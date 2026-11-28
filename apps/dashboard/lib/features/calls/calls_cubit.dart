@@ -15,6 +15,9 @@ final class CallsState extends Equatable {
     this.active,
     this.phase = CallPhase.idle,
     this.muted = false,
+    this.speakerOn = false,
+    this.minimized = false,
+    this.connectedAt,
     this.error = '',
   });
 
@@ -23,6 +26,9 @@ final class CallsState extends Equatable {
   final CallRecord? active;
   final CallPhase phase;
   final bool muted;
+  final bool speakerOn;
+  final bool minimized;
+  final DateTime? connectedAt;
   final String error;
 
   bool get inCall => activeId.isNotEmpty;
@@ -33,6 +39,9 @@ final class CallsState extends Equatable {
     CallRecord? active,
     CallPhase? phase,
     bool? muted,
+    bool? speakerOn,
+    bool? minimized,
+    DateTime? connectedAt,
     String? error,
   }) => CallsState(
     incoming: incoming ?? this.incoming,
@@ -40,11 +49,24 @@ final class CallsState extends Equatable {
     active: active ?? this.active,
     phase: phase ?? this.phase,
     muted: muted ?? this.muted,
+    speakerOn: speakerOn ?? this.speakerOn,
+    minimized: minimized ?? this.minimized,
+    connectedAt: connectedAt ?? this.connectedAt,
     error: error ?? this.error,
   );
 
   @override
-  List<Object?> get props => [incoming, activeId, active, phase, muted, error];
+  List<Object?> get props => [
+    incoming,
+    activeId,
+    active,
+    phase,
+    muted,
+    speakerOn,
+    minimized,
+    connectedAt,
+    error,
+  ];
 }
 
 typedef CallMediaFactory = CallMedia Function();
@@ -61,8 +83,19 @@ class CallsCubit extends Cubit<CallsState> {
   Future<void> start() async {
     try {
       _unsubscribe = await _api.watch(_onCallChanged);
+      final ringing = await _api.findRinging();
+      if (ringing != null) _onCallChanged(ringing);
     } on Object catch (error) {
       emit(state.copyWith(error: readableError(error)));
+    }
+  }
+
+  Future<void> inspectCall(String callId) async {
+    if (callId.isEmpty || isClosed) return;
+    try {
+      _onCallChanged(await _api.find(callId));
+    } on Object catch (error) {
+      if (!isClosed) emit(state.copyWith(error: readableError(error)));
     }
   }
 
@@ -83,6 +116,9 @@ class CallsCubit extends Cubit<CallsState> {
           active: state.active,
           phase: state.phase,
           muted: state.muted,
+          speakerOn: state.speakerOn,
+          minimized: state.minimized,
+          connectedAt: state.connectedAt,
         ),
       );
     }
@@ -142,7 +178,13 @@ class CallsCubit extends Cubit<CallsState> {
     _received = remote;
     try {
       await media.receive(remote);
-      emit(state.copyWith(active: call, phase: CallPhase.connected));
+      emit(
+        state.copyWith(
+          active: call,
+          phase: CallPhase.connected,
+          connectedAt: state.connectedAt ?? DateTime.now(),
+        ),
+      );
     } on Object catch (error) {
       await _fail(error);
     }
@@ -152,6 +194,24 @@ class CallsCubit extends Cubit<CallsState> {
     final muted = !state.muted;
     _media?.setMuted(muted: muted);
     emit(state.copyWith(muted: muted));
+  }
+
+  Future<void> toggleSpeaker() async {
+    final speakerOn = !state.speakerOn;
+    await _media?.setSpeaker(enabled: speakerOn);
+    if (!isClosed) emit(state.copyWith(speakerOn: speakerOn));
+  }
+
+  void minimize() {
+    if (state.inCall && !state.minimized) {
+      emit(state.copyWith(minimized: true));
+    }
+  }
+
+  void expand() {
+    if (state.inCall && state.minimized) {
+      emit(state.copyWith(minimized: false));
+    }
   }
 
   Future<void> hangUp() async {

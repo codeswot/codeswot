@@ -23,6 +23,18 @@ class CallApi {
   Future<CallRecord> find(String callId) async =>
       CallRecord.fromRecord(await _backend.collection('calls').getOne(callId));
 
+  Future<CallRecord?> findRinging() async {
+    final result = await _backend
+        .collection('calls')
+        .getList(
+          perPage: 1,
+          sort: '-created',
+          filter: 'status = "ringing" && caller = "visitor"',
+        );
+    final record = result.items.firstOrNull;
+    return record == null ? null : CallRecord.fromRecord(record);
+  }
+
   Future<List<Map<String, Object?>>> iceServers(String callId) async {
     final response = await _backend.send<Map<String, Object?>>(
       '$_base/$callId/ice',

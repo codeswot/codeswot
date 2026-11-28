@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:codeswot_dashboard/app/router.dart';
 import 'package:codeswot_dashboard/app/theme.dart';
 import 'package:codeswot_dashboard/features/auth/auth_cubit.dart';
@@ -9,6 +11,9 @@ import 'package:codeswot_dashboard/features/chats/chat_cubits.dart';
 import 'package:codeswot_dashboard/features/chats/chat_repository.dart';
 import 'package:codeswot_dashboard/features/content/content_repository.dart';
 import 'package:codeswot_dashboard/features/inbox/inbox.dart';
+import 'package:codeswot_dashboard/features/notifications/notification_payload.dart';
+import 'package:codeswot_dashboard/features/notifications/push_repository.dart';
+import 'package:codeswot_dashboard/features/notifications/push_service.dart';
 import 'package:codeswot_dashboard/shared/started.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,6 +33,7 @@ class DashboardApp extends StatelessWidget {
         RepositoryProvider(create: (_) => ContentRepository(backend)),
         RepositoryProvider(create: (_) => InboxRepository(backend)),
         RepositoryProvider(create: (_) => ChatRepository(backend)),
+        RepositoryProvider(create: (_) => PushRepository(backend)),
         RepositoryProvider.value(value: backend),
       ],
       child: BlocProvider(
@@ -66,15 +72,19 @@ class _RoutedAppState extends State<_RoutedApp> {
 
   @override
   Widget build(BuildContext context) {
+    final router = _routerFor(context.read<AuthCubit>());
     return MaterialApp.router(
       title: 'codeswot dashboard',
       theme: buildTheme(),
-      routerConfig: _routerFor(context.read<AuthCubit>()),
+      routerConfig: router,
       builder: (context, child) => BlocBuilder<AuthCubit, AuthState>(
         buildWhen: (previous, current) =>
             previous.isSignedIn != current.isSignedIn,
         builder: (context, auth) => auth.isSignedIn
-            ? _LiveData(child: child ?? const SizedBox.shrink())
+            ? _LiveData(
+                router: router,
+                child: child ?? const SizedBox.shrink(),
+              )
             : child ?? const SizedBox.shrink(),
       ),
     );
@@ -82,8 +92,9 @@ class _RoutedAppState extends State<_RoutedApp> {
 }
 
 class _LiveData extends StatelessWidget {
-  const new({required this.child});
+  const new({required this.router, required this.child});
 
+  final GoRouter router;
   final Widget child;
 
   @override
@@ -112,7 +123,63 @@ class _LiveData extends StatelessWidget {
           },
         ),
       ],
-      child: child,
+      child: _PushCoordinator(router: router, child: child),
     );
   }
+}
+
+class _PushCoordinator extends StatefulWidget {
+  const new({required this.router, required this.child});
+
+  final GoRouter router;
+  final Widget child;
+
+  @override
+  State<_PushCoordinator> createState() => _PushCoordinatorState();
+}
+
+class _PushCoordinatorState extends State<_PushCoordinator> {
+  final PushService _push = PushService();
+  PushRepository? _repository;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
+    final repository = context.read<PushRepository>();
+    final calls = context.read<CallsCubit>();
+    _repository = repository;
+    unawaited(
+      _push.start(
+        repository: repository,
+        onForegroundCall: (payload) {
+          if (payload.callId.isNotEmpty) {
+            unawaited(calls.inspectCall(payload.callId));
+          }
+        },
+        onOpen: (payload) {
+          if (payload.kind == NotificationKind.call) {
+            if (payload.callId.isNotEmpty) {
+              unawaited(calls.inspectCall(payload.callId));
+            }
+            return;
+          }
+          final route = routeForPayload(payload);
+          if (route != null) widget.router.go(route);
+        },
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    final repository = _repository;
+    if (repository != null) unawaited(_push.stop(repository));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

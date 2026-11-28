@@ -16,3 +16,4 @@ analyzer:
     - ios/**
     - web/**
     - macos/**
+    - lib/firebase_options.dart
