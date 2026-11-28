@@ -10,16 +10,113 @@ class SignInPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLocked = context.select<AuthCubit, bool>(
+      (cubit) => cubit.state.isLocked,
+    );
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 400),
-            child: const _SignInForm(),
+            child: isLocked
+                ? const _BiometricUnlockView()
+                : const _SignInForm(),
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BiometricUnlockView extends StatefulWidget {
+  const new();
+
+  @override
+  State<_BiometricUnlockView> createState() => _BiometricUnlockViewState();
+}
+
+class _BiometricUnlockViewState extends State<_BiometricUnlockView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final cubit = context.read<AuthCubit>();
+      if (cubit.state.status == AuthStatus.locked &&
+          cubit.state.error.isEmpty) {
+        unawaited(cubit.unlockWithBiometrics());
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<AuthCubit>().state;
+    final unlocking = state.status == AuthStatus.unlocking;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _Brand(),
+        const SizedBox(height: 32),
+        Center(
+          child: Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: BrandColors.surface,
+              border: Border.all(
+                color: BrandColors.accent.withValues(alpha: 0.4),
+              ),
+            ),
+            child: const Icon(
+              Icons.fingerprint,
+              size: 40,
+              color: BrandColors.accent,
+            ),
+          ),
+        ),
+        if (state.email.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            state.email,
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: BrandColors.muted),
+          ),
+        ],
+        if (state.error.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            state.error,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
+        ],
+        const SizedBox(height: 24),
+        FilledButton.icon(
+          onPressed: unlocking
+              ? null
+              : () =>
+                    unawaited(context.read<AuthCubit>().unlockWithBiometrics()),
+          icon: unlocking
+              ? const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.fingerprint),
+          label: Text(
+            unlocking ? 'Authenticating...' : 'Unlock with biometrics',
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: unlocking ? null : context.read<AuthCubit>().signOut,
+          child: const Text('Sign in with password'),
+        ),
+      ],
     );
   }
 }

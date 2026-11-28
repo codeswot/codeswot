@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "dev.codeswot.app.codeswot_dashboard"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

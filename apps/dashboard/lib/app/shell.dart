@@ -128,7 +128,7 @@ class _Rail extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: Padding(
             padding: EdgeInsets.only(bottom: 16),
-            child: _SignOutButton(),
+            child: _SessionActions(),
           ),
         ),
       ),
@@ -170,21 +170,35 @@ class _NavigationDrawer extends StatelessWidget {
             icon: _DestinationIcon(destination: destination),
             label: Text(destination.label),
           ),
-        const Padding(padding: EdgeInsets.all(16), child: _SignOutButton()),
+        const Padding(padding: EdgeInsets.all(16), child: _SessionActions()),
       ],
     );
   }
 }
 
-class _SignOutButton extends StatelessWidget {
+class _SessionActions extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
-      onPressed: context.read<AuthCubit>().signOut,
-      icon: const Icon(Icons.logout),
-      label: const Text('Sign out'),
+    final biometricEnabled = context.select<AuthCubit, bool>(
+      (cubit) => cubit.state.biometricEnabled,
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (biometricEnabled)
+          TextButton.icon(
+            onPressed: context.read<AuthCubit>().lock,
+            icon: const Icon(Icons.lock_outline),
+            label: const Text('Lock'),
+          ),
+        TextButton.icon(
+          onPressed: context.read<AuthCubit>().signOut,
+          icon: const Icon(Icons.logout),
+          label: const Text('Sign out'),
+        ),
+      ],
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:codeswot_dashboard/app/router.dart';
 import 'package:codeswot_dashboard/app/theme.dart';
 import 'package:codeswot_dashboard/features/auth/auth_cubit.dart';
 import 'package:codeswot_dashboard/features/auth/auth_repository.dart';
+import 'package:codeswot_dashboard/features/auth/biometric_auth.dart';
 import 'package:codeswot_dashboard/features/calls/call_api.dart';
 import 'package:codeswot_dashboard/features/calls/call_media.dart';
 import 'package:codeswot_dashboard/features/calls/calls_cubit.dart';
@@ -21,9 +22,16 @@ import 'package:go_router/go_router.dart';
 import 'package:pocketbase/pocketbase.dart';
 
 class DashboardApp extends StatelessWidget {
-  const new({required this.backend, super.key});
+  const new({
+    required this.backend,
+    this.biometricAuth = const DisabledBiometricAuth(),
+    this.biometricPreferences,
+    super.key,
+  });
 
   final PocketBase backend;
+  final BiometricAuth biometricAuth;
+  final BiometricPreferences? biometricPreferences;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +46,11 @@ class DashboardApp extends StatelessWidget {
       ],
       child: BlocProvider(
         create: (context) => started(
-          AuthCubit(context.read<AuthRepository>()),
+          AuthCubit(
+            context.read<AuthRepository>(),
+            biometricAuth: biometricAuth,
+            biometricPreferences: biometricPreferences,
+          ),
           (cubit) => cubit.refreshSession(),
         ),
         child: const _RoutedApp(),
