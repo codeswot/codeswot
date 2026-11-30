@@ -4,6 +4,7 @@ import { useRef, useState, type RefObject } from 'react';
 import type { Project } from '@/lib/portfolio';
 import {
   PAGE_SIZE,
+  STACK_FILTER_LIMIT,
   defaultFilterMode,
   filterOptions,
   matchesFilter,
@@ -26,18 +27,24 @@ export const MoreWork = ({
   onOpen: (project: Project) => void;
   spaced?: boolean;
 }) => {
-  const [mode, setMode] = useState<FilterMode>(() => defaultFilterMode(projects));
+  const [chosenMode, setChosenMode] = useState<FilterMode | null>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const lessRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
-  const [filter, setFilter] = useState('All');
+  const [chosenFilter, setFilter] = useState('All');
   const [shown, setShown] = useState(PAGE_SIZE);
 
   if (projects.length === 0) return null;
 
   const showModeSwitch = filterOptions(projects, 'industry').length > 1;
+  const mode: FilterMode = showModeSwitch ? (chosenMode ?? defaultFilterMode(projects)) : 'stack';
 
-  const options = filterOptions(projects, mode);
+  const options = filterOptions(
+    projects,
+    mode,
+    mode === 'stack' ? { limit: STACK_FILTER_LIMIT } : {},
+  );
+  const filter = options.some((o) => o.label === chosenFilter) ? chosenFilter : 'All';
   const filtered = projects.filter((p) => matchesFilter(p, mode, filter));
   const { visible, remaining, canShowMore, canShowLess } = paginate(filtered, shown);
   const countLabel =
@@ -45,7 +52,7 @@ export const MoreWork = ({
     (filter === 'All' ? ' projects' : `${mode === 'industry' ? ' in ' : ' using '}${filter}`);
 
   const pickMode = (next: FilterMode) => {
-    setMode(next);
+    setChosenMode(next);
     setFilter('All');
     setShown(PAGE_SIZE);
   };

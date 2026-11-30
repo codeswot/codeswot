@@ -1,9 +1,9 @@
 import type { Portfolio, Profile } from './portfolio';
 
 export const SITE_URL = 'https://codeswot.dev';
-export const SITE_TITLE = 'Mubarak Ibrahim (Codeswot) — Senior Fullstack Engineer & CTO';
+export const SITE_TITLE = 'Mubarak Ibrahim (Codeswot) · Senior Fullstack Engineer & CTO';
 export const SITE_DESCRIPTION =
-  'Portfolio of Mubarak Saeed Ibrahim (Mubarak Ibrahim / Codeswot) — Senior Fullstack Engineer & CTO with 7+ years of experience building Node.js/TypeScript backends, Next.js web apps, Flutter mobile apps, and offline-first systems.';
+  'Portfolio of Mubarak Saeed Ibrahim (Mubarak Ibrahim / Codeswot) · Senior Fullstack Engineer & CTO with 7+ years of experience building Node.js/TypeScript backends, Next.js web apps, Flutter mobile apps, and offline-first systems.';
 
 export const EXTRA_PROFILES = [
   { label: 'About.me', href: 'https://about.me/codeswot' },
@@ -88,7 +88,7 @@ export const buildStructuredData = (portfolio: Portfolio) => ({
       '@type': 'WebSite',
       '@id': `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: 'Codeswot — Mubarak Saeed Ibrahim',
+      name: 'Codeswot · Mubarak Saeed Ibrahim',
       description: SITE_DESCRIPTION,
       author: {
         '@id': `${SITE_URL}/#person`,

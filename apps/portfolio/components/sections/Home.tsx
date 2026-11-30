@@ -211,7 +211,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-[rgba(100,255,218,0.6)]"
+                className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:outline-none placeholder:text-[rgba(100,255,218,0.6)]"
               />
             </form>
           </Block>

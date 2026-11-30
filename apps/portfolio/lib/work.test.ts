@@ -68,6 +68,21 @@ describe('filterOptions', () => {
   });
 });
 
+describe('filterOptions limit', () => {
+  test('caps to All plus the top N by count', () => {
+    const ps = [
+      project({ technologies: techs('Go', 'React', 'Dart') }),
+      project({ technologies: techs('Go', 'React') }),
+      project({ technologies: techs('Go') }),
+    ];
+    expect(filterOptions(ps, 'stack', { limit: 2 })).toEqual([
+      { label: 'All', count: 3 },
+      { label: 'Go', count: 3 },
+      { label: 'React', count: 2 },
+    ]);
+  });
+});
+
 describe('matchesFilter', () => {
   const p = project({ industries: ['Wallets'], technologies: techs('Go') });
   test('All always matches', () => {

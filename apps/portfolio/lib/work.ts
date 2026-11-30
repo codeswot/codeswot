@@ -14,9 +14,12 @@ export function splitProjects(projects: Project[]): { featured: Project[]; more:
 const valuesFor = (project: Project, mode: FilterMode): string[] =>
   mode === 'industry' ? project.industries : project.technologies.map((t) => t.name);
 
+export const STACK_FILTER_LIMIT = 8;
+
 export function filterOptions(
   projects: Project[],
   mode: FilterMode,
+  { limit }: { limit?: number } = {},
 ): { label: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const project of projects) {
@@ -26,7 +29,8 @@ export function filterOptions(
   }
   const options = [...counts].map(([label, count]) => ({ label, count }));
   options.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  return [{ label: 'All', count: projects.length }, ...options];
+  const capped = limit === undefined ? options : options.slice(0, limit);
+  return [{ label: 'All', count: projects.length }, ...capped];
 }
 
 export function defaultFilterMode(projects: Project[]): FilterMode {
