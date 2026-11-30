@@ -19,6 +19,10 @@ export interface Profile {
   profilePhoto: string;
   resume: string;
   twitter: string;
+  headline?: string;
+  tagline?: string;
+  aboutHeadline?: string;
+  location?: string;
 }
 
 export interface Quote {
@@ -63,6 +67,16 @@ export interface Project {
   cover?: string;
   technologies: Tech[];
   links: string[];
+  featured: boolean;
+  industries: string[];
+  kicker?: string;
+  pitch?: string;
+  problem?: string;
+  built?: string;
+  role?: string;
+  year?: string;
+  team?: string;
+  diagram?: string;
 }
 
 export interface Portfolio {
@@ -85,6 +99,10 @@ export interface ProfileRecord extends StoredRecord {
   linkedIn: string;
   photo: string;
   resume: string;
+  headline?: string;
+  tagline?: string;
+  aboutHeadline?: string;
+  location?: string;
 }
 
 export interface QuoteRecord extends StoredRecord {
@@ -123,6 +141,16 @@ export interface ProjectRecord extends StoredRecord {
   description: string;
   cover: string;
   links: string[] | null;
+  featured?: boolean;
+  industries?: string[] | null;
+  kicker?: string;
+  pitch?: string;
+  problem?: string;
+  built?: string;
+  role?: string;
+  year?: string;
+  team?: string;
+  diagram?: string;
   expand?: { technologies?: TechnologyRecord[] };
 }
 
@@ -168,6 +196,10 @@ export const toProfile = (record: ProfileRecord | undefined, fileUrl: FileUrl): 
     profilePhoto: orDefault('profilePhoto', optionalFile(record, record.photo, fileUrl)),
     resume: orDefault('resume', optionalFile(record, record.resume, fileUrl)),
     twitter: orDefault('twitter', record.twitter),
+    headline: optional(record.headline),
+    tagline: optional(record.tagline),
+    aboutHeadline: optional(record.aboutHeadline),
+    location: optional(record.location),
   };
 };
 
@@ -204,6 +236,16 @@ export const toProject = (record: ProjectRecord, fileUrl: FileUrl): Project => (
   cover: optionalFile(record, record.cover, fileUrl),
   technologies: (record.expand?.technologies ?? []).map(({ id, name }) => ({ id, name })),
   links: record.links ?? [],
+  featured: record.featured ?? false,
+  industries: (record.industries ?? []).filter(Boolean),
+  kicker: optional(record.kicker),
+  pitch: optional(record.pitch),
+  problem: optional(record.problem),
+  built: optional(record.built),
+  role: optional(record.role),
+  year: optional(record.year),
+  team: optional(record.team),
+  diagram: optional(record.diagram),
 });
 
 export const buildPortfolio = (stored: StoredPortfolio, fileUrl: FileUrl): Portfolio => ({

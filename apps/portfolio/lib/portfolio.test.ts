@@ -60,6 +60,15 @@ describe('toProfile', () => {
     expect(profile.favoriteTools).toEqual(['Go']);
   });
 
+  test('maps headline fields', () => {
+    const profile = toProfile(
+      profileRecord({ headline: 'Senior Software Architect.', location: '' }),
+      fileUrl,
+    );
+    expect(profile.headline).toBe('Senior Software Architect.');
+    expect(profile.location).toBeUndefined();
+  });
+
   test('treats an empty tools list as missing', () => {
     expect(toProfile(profileRecord({ favoriteTools: [] }), fileUrl).favoriteTools).toEqual(
       DEFAULT_PROFILE.favoriteTools,
@@ -139,6 +148,30 @@ describe('toProject', () => {
   test('keeps store and website links', () => {
     expect(toProject(record, fileUrl).links).toEqual(['https://play.google.com/app']);
     expect(toProject({ ...record, links: null }, fileUrl).links).toEqual([]);
+  });
+
+  test('maps case study fields', () => {
+    const project = toProject(
+      {
+        ...record,
+        featured: true,
+        kicker: 'Offline-first ERP',
+        industries: ['Wallets', 'Crypto'],
+        role: '',
+      },
+      fileUrl,
+    );
+    expect(project.featured).toBe(true);
+    expect(project.kicker).toBe('Offline-first ERP');
+    expect(project.industries).toEqual(['Wallets', 'Crypto']);
+    expect(project.role).toBeUndefined();
+  });
+
+  test('tolerates records created before the redesign', () => {
+    const project = toProject(record, fileUrl);
+    expect(project.featured).toBe(false);
+    expect(project.industries).toEqual([]);
+    expect(project.pitch).toBeUndefined();
   });
 
   test('handles a project without technologies or cover', () => {
