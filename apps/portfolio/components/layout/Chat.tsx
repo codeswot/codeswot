@@ -24,12 +24,7 @@ import { useVoiceCall } from './useVoiceCall';
 const iconButtonClass =
   'hover:bg-brand/10 text-gray-400 hover:text-brand transition-colors duration-200 h-7 w-7 p-0 rounded-md';
 
-const showBrowserNotice = (
-  title: string,
-  body: string,
-  tag: string,
-  onClick: () => void,
-) => {
+const showBrowserNotice = (title: string, body: string, tag: string, onClick: () => void) => {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   try {
     const notice = new Notification(title, { body, tag });
@@ -148,7 +143,12 @@ const useChatSession = (
     );
   }, [chatId]);
 
-  return { chatId, messages, loading: !ready && messages.length === 0 && !unavailable, unavailable };
+  return {
+    chatId,
+    messages,
+    loading: !ready && messages.length === 0 && !unavailable,
+    unavailable,
+  };
 };
 
 const useScrollToLatest = (trigger: unknown) => {
@@ -197,9 +197,7 @@ const MessageBubble = ({
                 : 'border-navy/60 bg-navy/15 text-navy/90'
             }`}
           >
-            <p className="font-semibold">
-              {isFromOwner(replyTarget) ? 'Mubarak Ibrahim' : 'You'}
-            </p>
+            <p className="font-semibold">{isFromOwner(replyTarget) ? 'Mubarak Ibrahim' : 'You'}</p>
             <p className="truncate">{replyTarget.content}</p>
           </div>
         )}
@@ -268,7 +266,9 @@ const ChatHeader = ({
           size="sm"
           onClick={onToggleAlerts}
           className={`${iconButtonClass} ${alertsEnabled ? 'text-brand' : ''}`}
-          aria-label={alertsEnabled ? 'Browser notifications enabled' : 'Enable browser notifications'}
+          aria-label={
+            alertsEnabled ? 'Browser notifications enabled' : 'Enable browser notifications'
+          }
           title={alertsEnabled ? 'Notifications enabled' : 'Enable call & message alerts'}
         >
           {alertsEnabled ? <Bell size={14} /> : <BellOff size={14} />}
@@ -426,11 +426,7 @@ const FloatingCallPrompt = ({
       >
         <div className="flex items-center gap-3">
           <div className="relative flex h-11 w-11 items-center justify-center rounded-full border border-brand bg-brand/10 text-brand">
-            <img
-              src={avatar}
-              alt=""
-              className="h-11 w-11 rounded-full object-cover opacity-90"
-            />
+            <img src={avatar} alt="" className="h-11 w-11 rounded-full object-cover opacity-90" />
             <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-navy">
               <PhoneIncoming size={11} />
             </span>
@@ -668,6 +664,18 @@ export const Chat = ({ avatar }: { avatar: string }) => {
             call={call}
           />
         )}
+        {open && !expanded && (
+          // Sits exactly where the chat FAB is, so tapping the FAB reads as it turning into an X.
+          // Desktop/tablet only: on phones the chat window covers the FAB and has its own close button.
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close chat"
+            className="chat-fab-close absolute -bottom-16 right-2 hidden h-14 w-14 items-center justify-center rounded-full bg-brand text-navy shadow-lg transition-colors duration-200 hover:bg-brand/90 md:flex"
+          >
+            <X size={22} aria-hidden="true" />
+          </button>
+        )}
       </dialog>
       {!open && <FloatingCallPrompt call={call} avatar={avatar} onOpenChat={openChatDialog} />}
       <Button
@@ -686,7 +694,10 @@ export const Chat = ({ avatar }: { avatar: string }) => {
             {call.incoming ? '!' : unread}
           </span>
         )}
-        <MessageCircle size={22} />
+        <MessageCircle
+          size={22}
+          className={`transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90 scale-50' : ''}`}
+        />
       </Button>
     </>
   );

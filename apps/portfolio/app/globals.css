@@ -86,6 +86,17 @@ html:has(dialog[open], [data-scroll-lock]) {
   }
 }
 
+@keyframes fab-to-x {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+  }
+}
+
 @keyframes modal-in {
   from {
     opacity: 0;
@@ -199,6 +210,9 @@ html:has(dialog[open], [data-scroll-lock]) {
   .chat-dialog[open] {
     animation: modal-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+  .chat-fab-close {
+    animation: fab-to-x 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
   .chat-dialog-expanded {
     @apply md:inset-4 md:h-auto md:w-auto;
   }
@@ -228,7 +242,8 @@ html:has(dialog[open], [data-scroll-lock]) {
   .modal[open],
   .modal::backdrop,
   .chat-dialog[open],
-  .chat-dialog::backdrop {
+  .chat-dialog::backdrop,
+  .chat-fab-close {
     animation: none;
   }
 }
