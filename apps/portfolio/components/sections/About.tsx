@@ -43,7 +43,7 @@ const MentorLinks = ({ mentor, iconSize }: { mentor: Mentor; iconSize: number })
 );
 
 const MentorCard = ({ mentor, onOpen }: { mentor: Mentor; onOpen: () => void }) => (
-  <Card className="group relative flex flex-col rounded-2xl border border-white/[0.08] bg-navy text-ink shadow-none overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand/50">
+  <Card className="group relative flex flex-col rounded-2xl border border-white/[0.08] bg-navy text-ink shadow-none overflow-hidden transition-colors duration-200 ease-out hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand/50">
     <CardContent className="flex flex-1 flex-col p-5">
       <div className="flex items-start space-x-3 mb-3">
         <img
