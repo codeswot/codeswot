@@ -151,8 +151,8 @@ const Logo = () => (
     <span className="font-bold">{'{'}</span>
     <span className="font-extrabold">C</span>
     <span className="font-bold">{'}'}</span>
-    {/* Collapses to just {C} on tablet widths so the logo doesn't crowd the nav links */}
-    <span className="inline-block max-w-[7ch] overflow-hidden whitespace-nowrap font-semibold text-ink opacity-100 transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none md:max-lg:max-w-0 md:max-lg:opacity-0">
+    {/* Collapses to just {C} from tablet up to small desktops (768-1279px) so it never crowds the nav */}
+    <span className="inline-block max-w-[7ch] overflow-hidden whitespace-nowrap font-semibold text-ink opacity-100 transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none md:max-xl:max-w-0 md:max-xl:opacity-0">
       odeswot
     </span>
   </a>
