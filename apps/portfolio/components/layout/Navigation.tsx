@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Download, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   NAV_SECTIONS,
@@ -131,16 +131,15 @@ const ResumePill = ({
   onClick: () => void;
   className?: string;
 }) => (
-  <button
-    type="button"
+  <Button
+    variant="brand"
     onClick={onClick}
     title="Resume (press R)"
     aria-label="Open resume in a new tab (keyboard shortcut R)"
-    className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand/40 px-4 font-sans text-sm font-medium text-brand transition-colors hover:bg-brand/15 ${highlighted ? 'ring-2 ring-brand/50 bg-brand/20' : 'bg-brand/10'} ${className}`}
+    className={`h-8 px-4 py-1 text-sm ${highlighted ? 'ring-2 ring-brand/50 bg-brand/20' : ''} ${className}`}
   >
-    <Download size={16} strokeWidth={2} aria-hidden="true" />
     Resume
-  </button>
+  </Button>
 );
 
 const Logo = () => (

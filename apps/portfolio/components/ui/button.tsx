@@ -16,7 +16,7 @@ const buttonVariants = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         brand:
-          'bg-transparent border border-brand/80 text-brand hover:bg-brand hover:text-navy hover:border-brand hover:shadow-[0_0_24px_-4px_rgba(100,255,218,0.45)] active:scale-[0.98] transition-[color,background-color,border-color,box-shadow,transform] duration-200 ease-out',
+          'bg-transparent border border-brand/80 text-brand hover:bg-brand hover:text-navy hover:border-brand transition-colors duration-200 ease-out',
       },
       size: {
         default: 'h-10 px-4 py-2',

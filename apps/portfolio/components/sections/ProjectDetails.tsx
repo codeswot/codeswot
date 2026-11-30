@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import type { Project } from '@/lib/portfolio';
 import { linkLabel, normalizeLink, projectMeta } from '@/lib/work';
@@ -88,16 +89,17 @@ export const ProjectDetails = ({
           {links.length > 0 && (
             <div className="flex flex-wrap gap-2.5 border-t border-white/[0.08] pt-4">
               {links.map((href) => (
-                <a
+                <Button
                   key={href}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 break-all rounded-full bg-brand px-5 font-mono text-sm font-semibold text-[#04201a] transition-colors hover:bg-[#a5ffea]"
+                  asChild
+                  variant="brand"
+                  className="h-auto min-h-11 break-all px-5 font-mono"
                 >
-                  {linkLabel(href)} <span aria-hidden="true">↗</span>
-                  <span className="sr-only"> (opens in new tab)</span>
-                </a>
+                  <a href={href} target="_blank" rel="noopener noreferrer">
+                    {linkLabel(href)} <span aria-hidden="true">↗</span>
+                    <span className="sr-only"> (opens in new tab)</span>
+                  </a>
+                </Button>
               ))}
             </div>
           )}

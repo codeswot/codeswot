@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, MessageSquare } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import type { Profile } from '@/lib/portfolio';
 import { ContactForm } from './ContactForm';
@@ -68,22 +69,20 @@ export const Contact = ({ profile }: { profile: Profile }) => {
         )}
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-white/[0.08] pt-8">
           {profile.email && (
-            <a
-              href={`mailto:${profile.email}`}
-              className="inline-flex min-h-11 items-center rounded-full bg-brand px-6 font-mono text-sm font-semibold text-[#04201a] transition-colors duration-200 hover:bg-brand/90"
-            >
-              Email me_
-            </a>
+            <Button asChild variant="brand" size="lg" className="px-6 py-2 font-mono">
+              <a href={`mailto:${profile.email}`}>Email me_</a>
+            </Button>
           )}
-          <button
-            type="button"
+          <Button
             onClick={() => setFormOpen(true)}
             aria-haspopup="dialog"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand/45 px-6 font-mono text-sm text-brand transition-colors duration-200 hover:bg-brand/10"
+            variant="brand"
+            size="lg"
+            className="px-6 py-2 font-mono"
           >
             <MessageSquare size={16} aria-hidden="true" />
             Contact form
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, type RefObject } from 'react';
+import { Button } from '@/components/ui/button';
 import type { Project } from '@/lib/portfolio';
 import {
   PAGE_SIZE,
@@ -194,24 +195,24 @@ export const MoreWork = ({
       {(canShowMore || canShowLess) && (
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           {canShowMore && (
-            <button
-              type="button"
+            <Button
               ref={moreRef}
               onClick={showMore}
-              className="min-h-12 rounded-full border border-brand/45 px-6 font-mono text-sm text-brand transition-colors hover:bg-brand/10"
+              variant="brand"
+              className="min-h-11 px-6 font-mono"
             >
               Show more ({remaining})
-            </button>
+            </Button>
           )}
           {canShowLess && (
-            <button
-              type="button"
+            <Button
               ref={lessRef}
               onClick={showLess}
-              className="min-h-12 rounded-full border border-white/[0.14] px-6 font-mono text-sm text-[#c3d0dd] transition-colors hover:border-brand/45"
+              variant="brand"
+              className="min-h-11 px-6 font-mono"
             >
               Show less
-            </button>
+            </Button>
           )}
         </div>
       )}

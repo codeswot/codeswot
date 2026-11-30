@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import type { Portfolio, Quote } from '@/lib/portfolio';
-import { QUICK_COMMANDS, runCommand, type TerminalLine } from '@/lib/terminal';
-import { heroWorkEntries } from '@/lib/work';
+import { runCommand, type TerminalLine } from '@/lib/terminal';
 
 const FALLBACK_QUOTE: Quote = {
   id: 'fallback',
@@ -61,40 +61,15 @@ const useRotatingQuote = (quotes: Quote[]) => {
   return { quote: quotes[index] ?? FALLBACK_QUOTE, next };
 };
 
-const toDirectory = (title: string) => `${title.toLowerCase().trim().replace(/\s+/g, '-')}/`;
-
-const Prompt = ({ children }: { children: React.ReactNode }) => (
-  <div className="text-ink-muted">
-    <span className="text-brand" aria-hidden="true">
-      ${' '}
-    </span>
-    {children}
-  </div>
-);
-
-const Block = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex flex-col gap-1.5">{children}</div>
-);
-
 export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
-  const { profile, quotes, experience, projects } = portfolio;
+  const { profile, quotes } = portfolio;
   const { quote, next } = useRotatingQuote(quotes);
   const reducedMotion = useReducedMotion();
   const typed = useTypewriter(quote.quote, next, reducedMotion);
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [value, setValue] = useState('');
-  const { featured, moreCount } = heroWorkEntries(projects);
-  const current = experience.find((e) => e.current);
 
   const run = (command: string) => setLines((previous) => runCommand(command, previous, portfolio));
-
-  const subline = [
-    'Mubarak Saeed Ibrahim',
-    current && `${current.title} @ ${current.company}`,
-    profile.tagline,
-  ]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <section
@@ -126,59 +101,28 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
             <span className="font-mono text-xs text-ink-muted">~/codeswot</span>
           </div>
 
-          <div className="flex flex-col gap-6 px-[clamp(20px,4vw,44px)] pb-5 pt-[clamp(28px,4vw,44px)] font-mono text-[15px] leading-[1.7]">
-            <Block>
-              <Prompt>whois codeswot</Prompt>
-              <h1 className="font-mono text-[clamp(26px,3.4vw,40px)] font-medium leading-tight tracking-[-0.02em] text-ink">
-                Hi{' '}
-                <span
-                  aria-hidden="true"
-                  className="inline-block align-[-0.05em] text-[0.8em] tracking-normal"
-                >
-                  👋
-                </span>{' '}
-                I&apos;m Codeswot.
-                {profile.headline && (
-                  <>
-                    <br />
-                    <span className="text-brand">{profile.headline}</span>
-                  </>
-                )}
+          <div className="flex flex-col gap-5 px-[clamp(20px,4vw,44px)] pb-6 pt-[clamp(24px,4vw,40px)] font-mono text-sm leading-relaxed sm:text-base">
+            <div>
+              <h1 className="whitespace-pre-line font-normal text-ink">
+                <span className="text-brand" aria-hidden="true">
+                  ${' '}
+                </span>
+                {profile.introHeader || "Hi 👋 I'm Codeswot."}
               </h1>
-              <p className="text-ink-body">{subline}</p>
-            </Block>
-
-            <Block>
-              <Prompt>ls ~/work</Prompt>
-              <div className="flex flex-wrap gap-x-6">
-                {featured.map((project) => (
-                  <a
-                    key={project.id}
-                    href={project.featured ? `#case-${project.id}` : '#projects'}
-                    className="text-brand hover:underline"
-                  >
-                    {toDirectory(project.title)}
-                  </a>
-                ))}
-                {moreCount > 0 && (
-                  <a href="#more-work" className="text-ink-muted hover:underline">
-                    +{moreCount} more
-                  </a>
-                )}
-              </div>
-            </Block>
-
-            <Block>
-              <Prompt>echo $MOTTO</Prompt>
-              <p className="text-ink-body">
+              <p className="mt-4 whitespace-pre-line text-ink-body">{profile.intro}</p>
+              <p className="mt-4 text-ink">
+                <span className="text-brand" aria-hidden="true">
+                  ${' '}
+                </span>
                 &quot;{typed}&quot;
                 <span className="term-cursor" aria-hidden="true" />
               </p>
-            </Block>
+              <p className="mt-3 text-xs text-ink-muted sm:text-sm">--- {quote.author}</p>
+            </div>
 
-            <Block>
+            <div className="flex flex-col gap-1.5">
               <div role="log" aria-live="polite" className="flex flex-col gap-1.5">
-                {lines.map((line) => (
+                {lines.slice(-8).map((line) => (
                   <div
                     key={line.id}
                     className={`whitespace-pre-line ${
@@ -204,7 +148,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                 <label htmlFor="terminal-input" className="sr-only">
                   Terminal command
                 </label>
-                <span className="text-brand" aria-hidden="true">
+                <span className="text-ink-muted" aria-hidden="true">
                   $
                 </span>
                 <input
@@ -215,38 +159,22 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
-                  className="min-w-0 flex-1 bg-transparent text-ink outline-none focus-visible:outline-none placeholder:text-[rgba(100,255,218,0.6)]"
+                  className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-muted focus-visible:outline-none"
                 />
               </form>
-            </Block>
-          </div>
-
-          <div className="flex items-center justify-between gap-4 border-t border-white/10 px-[clamp(20px,4vw,44px)] pb-[22px] pt-[18px]">
-            <div
-              className="-mx-1 -my-1.5 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1.5"
-              style={{
-                maskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
-                WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
-              }}
-            >
-              {QUICK_COMMANDS.map((command) => (
-                <button
-                  key={command}
-                  type="button"
-                  onClick={() => run(command)}
-                  className="min-h-9 shrink-0 rounded-full border border-white/15 px-2.5 font-mono text-xs text-[#c3d0dd] hover:border-brand/50 [@media(pointer:fine)]:min-h-7"
-                >
-                  {command}
-                </button>
-              ))}
             </div>
-            <a
-              href="#about"
-              aria-label="Learn more about me"
-              className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-brand px-6 font-mono font-semibold text-[#04201a]"
-            >
-              {'>'} Know me_
-            </a>
+
+            <div className="flex justify-center sm:justify-end">
+              <Button
+                asChild
+                variant="brand"
+                className="min-h-11 w-full px-4 py-2 font-mono text-sm sm:w-auto sm:px-6 sm:py-3 sm:text-base"
+              >
+                <a href="#about" aria-label="Learn more about me">
+                  {'>'} Know me_
+                </a>
+              </Button>
+            </div>
           </div>
         </div>
       </div>

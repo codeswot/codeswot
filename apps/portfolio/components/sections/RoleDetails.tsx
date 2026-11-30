@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { descriptionPoints, formatPeriod, highlightFigures } from '@/lib/experience';
 import type { ExperienceItem } from '@/lib/portfolio';
@@ -85,16 +86,17 @@ export const RoleDetails = ({
           {links.length > 0 && (
             <div className="flex flex-wrap gap-2.5 border-t border-white/[0.08] pt-4">
               {links.map((link) => (
-                <a
+                <Button
                   key={link}
-                  href={link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 transition-colors duration-200 hover:bg-brand/90 font-mono text-sm font-semibold text-[#04201a]"
+                  asChild
+                  variant="brand"
+                  className="h-auto min-h-11 px-5 font-mono"
                 >
-                  <span aria-hidden="true">{linkLabel(link)} ↗</span>
-                  <span className="sr-only">{linkLabel(link)} (opens in new tab)</span>
-                </a>
+                  <a href={link} target="_blank" rel="noopener noreferrer">
+                    <span aria-hidden="true">{linkLabel(link)} ↗</span>
+                    <span className="sr-only">{linkLabel(link)} (opens in new tab)</span>
+                  </a>
+                </Button>
               ))}
             </div>
           )}

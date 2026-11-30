@@ -1,4 +1,5 @@
 import type { Project } from '@/lib/portfolio';
+import { Button } from '@/components/ui/button';
 import { linkLabel, projectHref, projectMeta, stackLabel } from '@/lib/work';
 import { DIAGRAMS } from './diagrams';
 
@@ -84,15 +85,15 @@ export const CaseStudy = ({
   ) : null;
   const metaEl = meta ? <p className="font-mono text-xs text-ink-muted">{meta}</p> : null;
   const button = (
-    <button
-      type="button"
+    <Button
       onClick={onOpen}
       aria-haspopup="dialog"
-      className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-brand/45 px-5 font-mono text-sm text-brand transition-colors hover:bg-brand/10"
+      variant="brand"
+      className="min-h-11 self-start px-5 font-mono"
     >
       View details <span aria-hidden="true">→</span>
       <span className="sr-only"> for {project.title}</span>
-    </button>
+    </Button>
   );
 
   const shell =
