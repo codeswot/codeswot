@@ -1,17 +1,25 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { Source_Code_Pro } from 'next/font/google';
+import { Geist, Source_Code_Pro } from 'next/font/google';
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
 import './globals.css';
+
+const geist = Geist({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500', '600'],
+  variable: '--font-geist',
+});
 
 const sourceCodePro = Source_Code_Pro({
   subsets: ['latin'],
   display: 'swap',
+  weight: ['400', '500', '600'],
   variable: '--font-source-code-pro',
 });
 
 export const viewport: Viewport = {
-  themeColor: '#1a2332',
+  themeColor: '#0f1722',
 };
 
 export const metadata: Metadata = {
@@ -94,8 +102,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={sourceCodePro.variable}>
-      <body>{children}</body>
+    <html lang="en" className={`${geist.variable} ${sourceCodePro.variable}`}>
+      <body>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

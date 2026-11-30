@@ -5,7 +5,7 @@
 html {
   scrollbar-gutter: stable both-edges;
   scroll-behavior: smooth;
-  background-color: #1a2332;
+  background-color: #0f1722;
 }
 
 html:has(dialog[open], [data-scroll-lock]) {
@@ -61,15 +61,12 @@ html:has(dialog[open], [data-scroll-lock]) {
   }
 
   body {
-    font-family:
-      ui-sans-serif,
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      sans-serif;
-    @apply bg-navy text-white antialiased;
+    @apply bg-navy-deep font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid #64ffda;
+    outline-offset: 2px;
   }
 
   ::selection {
@@ -109,7 +106,60 @@ html:has(dialog[open], [data-scroll-lock]) {
   }
 }
 
+@keyframes blink {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes flow-y {
+  from {
+    top: 0;
+  }
+  to {
+    top: 100%;
+  }
+}
+
+@keyframes flow-x {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+
 @layer components {
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed left-4 top-4 z-[100] rounded-md bg-brand px-4 py-2 font-mono text-sm text-navy-deep;
+  }
+  .term-cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    vertical-align: text-bottom;
+    background-color: #64ffda;
+    animation: blink 1s steps(2) infinite;
+  }
+  .flow-dot-y,
+  .flow-dot-x {
+    animation: 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    animation-play-state: paused;
+  }
+  .flow-dot-y {
+    animation-name: flow-y;
+  }
+  .flow-dot-x {
+    animation-name: flow-x;
+  }
+  .group:hover .flow-dot-y,
+  .group:hover .flow-dot-x {
+    animation-play-state: running;
+  }
   .hero-glow {
     background-image: radial-gradient(
       ellipse 65% 50% at 50% 8%,
@@ -175,6 +225,11 @@ html:has(dialog[open], [data-scroll-lock]) {
     animation: none;
   }
   [data-visible] .reveal {
+    animation: none;
+  }
+  .term-cursor,
+  .flow-dot-y,
+  .flow-dot-x {
     animation: none;
   }
   .modal[open],

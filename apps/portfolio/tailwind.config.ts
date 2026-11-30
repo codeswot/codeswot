@@ -5,11 +5,18 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        mono: ['var(--font-source-code-pro)'],
+        sans: ['var(--font-geist)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-source-code-pro)', 'ui-monospace', 'monospace'],
       },
       colors: {
         brand: '#64FFDA',
-        navy: { DEFAULT: '#1a2332', deep: '#0f1722' },
+        navy: {
+          DEFAULT: '#1a2332',
+          deep: '#0f1722',
+          node: '#1d2938',
+          panel: '#16202d',
+        },
+        ink: { DEFAULT: '#eef3f8', body: '#a3b2c3', muted: '#8597ab' },
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
