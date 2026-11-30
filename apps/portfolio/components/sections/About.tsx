@@ -6,7 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { CardTrigger } from '@/components/ui/card-trigger';
 import { Modal } from '@/components/ui/modal';
 import type { Mentor, Profile } from '@/lib/portfolio';
-import { SectionHeading } from './SectionHeading';
+import { SectionEyebrow, SectionTitle } from './SectionHeading';
 
 const BIO_PREVIEW_LENGTH = 200;
 
@@ -43,24 +43,24 @@ const MentorLinks = ({ mentor, iconSize }: { mentor: Mentor; iconSize: number })
 );
 
 const MentorCard = ({ mentor, onOpen }: { mentor: Mentor; onOpen: () => void }) => (
-  <Card className="group relative flex flex-col rounded-lg border border-brand/20 bg-navy text-white shadow-none overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/50 focus-within:ring-2 focus-within:ring-brand/50">
+  <Card className="group relative flex flex-col rounded-2xl border border-white/8 bg-navy text-ink shadow-none overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand/50">
     <CardContent className="flex flex-1 flex-col p-5">
       <div className="flex items-start space-x-3 mb-3">
         <img
           src={mentor.avatar ?? '/placeholder.svg'}
           alt={mentor.name}
-          className="w-11 h-11 rounded-full border border-brand/30 object-cover flex-shrink-0"
+          className="w-11 h-11 rounded-full border border-white/10 object-cover flex-shrink-0"
         />
         <div className="flex-1 min-w-0">
-          <h4 className="font-semibold mb-1 text-white group-hover:text-brand transition-colors duration-200 line-clamp-1">
+          <h3 className="font-semibold mb-1 text-ink group-hover:text-brand transition-colors duration-200 line-clamp-1">
             <CardTrigger onOpen={onOpen} label={`View more details about ${mentor.name}`}>
               {mentor.name}
             </CardTrigger>
-          </h4>
+          </h3>
           {mentor.title && (
             <p className="text-xs mb-2 text-brand/85 font-mono line-clamp-1">{mentor.title}</p>
           )}
-          <p className="text-xs leading-relaxed text-gray-300 line-clamp-5">{previewBio(mentor)}</p>
+          <p className="text-xs leading-relaxed text-ink-body line-clamp-4">{previewBio(mentor)}</p>
         </div>
       </div>
       <div className="mt-auto flex justify-end space-x-1.5 pt-2">
@@ -84,66 +84,80 @@ const MentorTitle = ({ mentor }: { mentor: Mentor }) => (
   </div>
 );
 
-const ProfilePhoto = ({ src }: { src: string }) => (
-  <div className="flex justify-center lg:justify-end reveal" style={{ animationDelay: '180ms' }}>
-    <div className="relative hover:scale-[1.02] transition-transform duration-500 rounded-lg overflow-hidden">
-      <div
-        className="w-35 h-35 overflow-hidden rounded-lg border-2 border-brand/30 rotate-120"
-        aria-hidden="true"
-      />
-      <div className="w-35 h-35 overflow-hidden rotate-90">
-        <img
-          src={`${src}?height=156&width=156`}
-          alt="Mubarak Ibrahim - Professional headshot"
-          className="w-full h-full object-cover -rotate-90 scale-30 hover:scale-105 transition-transform duration-500"
-        />
-      </div>
-    </div>
-  </div>
-);
-
 export const About = ({ profile, mentors }: { profile: Profile; mentors: Mentor[] }) => {
   const [activeMentor, setActiveMentor] = useState<Mentor | null>(null);
   const closeMentor = () => setActiveMentor(null);
 
   return (
-    <section id="about" data-reveal className="py-32 px-6" aria-labelledby="about-heading">
-      <div className="max-w-6xl mx-auto px-4 sm:px-8 lg:px-24">
-        <SectionHeading id="about-heading" number="01">
-          About
-        </SectionHeading>
+    <section id="about" data-reveal aria-labelledby="about-heading">
+      <div className="max-w-[1240px] mx-auto px-[clamp(16px,3vw,40px)] py-[clamp(80px,9vw,128px)]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-16 items-center">
+          <figure className="reveal m-0" style={{ animationDelay: '0ms' }}>
+            <img
+              src={profile.profilePhoto}
+              alt="Mubarak Ibrahim, portrait"
+              className="aspect-[4/5] w-full rounded-2xl object-cover"
+            />
+            <figcaption className="mt-3 font-mono text-xs text-ink-muted">
+              mubarak.jpg{profile.location ? ` · ${profile.location}` : ''}
+            </figcaption>
+          </figure>
 
-        <div className="grid lg:grid-cols-2 gap-14 items-start mb-20">
-          <div className="space-y-6 reveal" style={{ animationDelay: '100ms' }}>
-            <p className="text-gray-300 leading-relaxed whitespace-pre-line">{profile.about}</p>
-            <div className="space-y-4">
-              <h3 className="text-brand font-semibold font-mono">{'>'} I Love_</h3>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-2.5">
-                {profile.favoriteTools.map((tool) => (
-                  <div
-                    key={tool}
-                    className="flex items-center gap-2 font-mono text-sm text-gray-300 hover:text-brand hover:translate-x-1 transition-[color,transform] duration-200"
-                  >
-                    <span className="text-brand" aria-hidden="true">
-                      ▹
-                    </span>
-                    <span>{tool}</span>
-                  </div>
-                ))}
+          <div className="space-y-6">
+            <div className="reveal space-y-5" style={{ animationDelay: '60ms' }}>
+              <SectionEyebrow number="01" label="about" />
+              {profile.aboutHeadline ? (
+                <SectionTitle id="about-heading">{profile.aboutHeadline}</SectionTitle>
+              ) : (
+                <h2 id="about-heading" className="sr-only">
+                  About
+                </h2>
+              )}
+              <p className="text-[17px] leading-[1.7] text-ink-body whitespace-pre-line">
+                {profile.about}
+              </p>
+            </div>
+
+            {profile.favoriteTools.length > 0 && (
+              <div
+                className="reveal rounded-2xl bg-navy border border-white/8 px-6 py-5 font-mono text-sm"
+                style={{ animationDelay: '120ms' }}
+              >
+                <p className="mb-3 text-ink-muted">
+                  <span className="text-brand" aria-hidden="true">
+                    ${' '}
+                  </span>
+                  cat stack.txt
+                </p>
+                <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-ink-body">
+                  {profile.favoriteTools.map((tool) => (
+                    <li key={tool} className="flex items-center gap-2">
+                      <span className="text-brand" aria-hidden="true">
+                        ▹
+                      </span>
+                      {tool}
+                    </li>
+                  ))}
+                </ul>
               </div>
+            )}
+          </div>
+        </div>
+
+        {mentors.length > 0 && (
+          <div className="reveal mt-20" style={{ animationDelay: '180ms' }}>
+            <p className="mb-6 font-mono text-[13px] text-ink-muted">{'//'} mentors</p>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {mentors.map((mentor) => (
+                <MentorCard
+                  key={mentor.id}
+                  mentor={mentor}
+                  onOpen={() => setActiveMentor(mentor)}
+                />
+              ))}
             </div>
           </div>
-          <ProfilePhoto src={profile.profilePhoto} />
-        </div>
-
-        <div className="reveal" style={{ animationDelay: '220ms' }}>
-          <h3 className="text-brand font-semibold font-mono text-xl mb-8">{'>'} Mentors_</h3>
-          <div className="grid md:grid-cols-3 gap-6">
-            {mentors.map((mentor) => (
-              <MentorCard key={mentor.id} mentor={mentor} onOpen={() => setActiveMentor(mentor)} />
-            ))}
-          </div>
-        </div>
+        )}
       </div>
 
       <Modal
