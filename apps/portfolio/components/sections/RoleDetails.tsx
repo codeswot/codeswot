@@ -83,7 +83,7 @@ export const RoleDetails = ({
                   href={normalizeLink(link)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 font-mono text-sm font-semibold text-[#04201a]"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 transition-colors duration-200 hover:bg-brand/90 font-mono text-sm font-semibold text-[#04201a]"
                 >
                   <span aria-hidden="true">{linkLabel(normalizeLink(link))} ↗</span>
                   <span className="sr-only">

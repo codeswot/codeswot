@@ -11,20 +11,24 @@ const COPIED_MS = 1600;
 
 export const Contact = ({ profile }: { profile: Profile }) => {
   const [formOpen, setFormOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const copyEmail = async () => {
+    let next: 'copied' | 'failed' = 'failed';
     try {
-      await navigator.clipboard?.writeText(profile.email);
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(profile.email);
+        next = 'copied';
+      }
     } catch {
-      return;
+      next = 'failed';
     }
-    setCopied(true);
+    setCopy(next);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setCopied(false), COPIED_MS);
+    timer.current = setTimeout(() => setCopy('idle'), COPIED_MS);
   };
 
   return (
@@ -57,20 +61,25 @@ export const Contact = ({ profile }: { profile: Profile }) => {
               aria-label="Copy email address"
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/5 px-3 font-mono text-[13px] text-[#c3d0dd] transition-colors duration-200 hover:text-brand"
             >
-              {copied ? (
+              {copy === 'copied' ? (
                 <Check size={14} aria-hidden="true" />
               ) : (
                 <Copy size={14} aria-hidden="true" />
               )}
-              <span aria-live="polite">{copied ? 'copied ✓' : 'copy'}</span>
+              <span>
+                {copy === 'copied' ? 'copied ✓' : copy === 'failed' ? 'copy failed' : 'copy'}
+              </span>
             </button>
+            <span className="sr-only" aria-live="polite">
+              {copy === 'copied' ? 'Email copied' : copy === 'failed' ? 'Copy failed' : ''}
+            </span>
           </div>
         )}
         <div className="flex flex-wrap items-center gap-3">
           {profile.email && (
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex min-h-[52px] items-center rounded-full bg-brand px-7 font-mono text-base font-semibold text-[#04201a]"
+              className="inline-flex min-h-[52px] items-center rounded-full bg-brand px-7 font-mono transition-colors duration-200 hover:bg-brand/90 text-base font-semibold text-[#04201a]"
             >
               Email me_
             </a>
