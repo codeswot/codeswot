@@ -80,65 +80,72 @@ export const MoreWork = ({
       id="more-work"
       className={`reveal scroll-mt-24 ${spaced ? 'mt-[clamp(80px,10vw,160px)]' : ''}`}
     >
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="flex flex-col gap-2">
-          <h3 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">More work</h3>
-          <p aria-live="polite" className="font-mono text-[13px] text-ink-muted">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink">More work</h3>
+          <p aria-live="polite" className="font-mono text-xs text-ink-muted">
             {countLabel}
           </p>
         </div>
-        <div className="flex max-w-[760px] flex-col items-start gap-3 sm:items-end">
-          {showModeSwitch && (
-            <div
-              role="group"
-              aria-label="Filter by"
-              className="inline-flex rounded-full border border-white/[0.08] bg-navy p-[3px]"
-            >
-              {MODES.map((m) => {
-                const on = mode === m.key;
-                return (
-                  <button
-                    key={m.key}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => pickMode(m.key)}
-                    className={`min-h-[34px] rounded-full px-3.5 font-mono text-xs transition-colors ${
-                      on ? 'bg-brand/[0.14] text-brand' : 'text-ink-body hover:text-ink'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        {showModeSwitch && (
           <div
             role="group"
-            aria-label={
-              mode === 'industry' ? 'Filter more work by industry' : 'Filter more work by stack'
-            }
-            className="flex flex-wrap gap-2 sm:justify-end"
+            aria-label="Filter by"
+            className="inline-flex rounded-lg border border-white/[0.08] bg-navy p-0.5 font-mono text-xs"
           >
-            {options.map((option) => {
-              const on = filter === option.label;
+            {MODES.map((m) => {
+              const on = mode === m.key;
               return (
                 <button
-                  key={option.label}
+                  key={m.key}
                   type="button"
                   aria-pressed={on}
-                  onClick={() => pickFilter(option.label)}
-                  className={`min-h-10 rounded-full border px-3.5 font-mono text-[13px] transition-colors ${
-                    on
-                      ? 'border-brand bg-brand text-[#04201a]'
-                      : 'border-white/[0.14] text-[#c3d0dd] hover:border-brand/45'
+                  onClick={() => pickMode(m.key)}
+                  className={`min-h-8 rounded-md px-3 transition-colors duration-200 ${
+                    on ? 'bg-brand/10 text-brand' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {option.label} <span className="opacity-65">{option.count}</span>
+                  {m.label}
                 </button>
               );
             })}
           </div>
-        </div>
+        )}
+      </div>
+
+      {/* One left-aligned row of chips: wraps on wide screens, scrolls sideways on phones */}
+      <div
+        role="group"
+        aria-label={
+          mode === 'industry' ? 'Filter more work by industry' : 'Filter more work by stack'
+        }
+        className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 py-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden"
+      >
+        {options.map((option) => {
+          const on = filter === option.label;
+          return (
+            <button
+              key={option.label}
+              type="button"
+              aria-pressed={on}
+              onClick={() => pickFilter(option.label)}
+              className={`inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border py-1 pl-3 pr-1.5 font-mono text-xs transition-colors duration-200 [@media(pointer:fine)]:min-h-8 ${
+                on
+                  ? 'border-brand/50 bg-brand/10 text-brand'
+                  : 'border-white/10 text-ink-body hover:border-brand/40 hover:text-ink'
+              }`}
+            >
+              {option.label}
+              <span
+                className={`min-w-6 rounded-full px-1.5 text-center tabular-nums ${
+                  on ? 'bg-brand/20 text-brand' : 'bg-white/[0.06] text-ink-muted'
+                }`}
+              >
+                {option.count}
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       <ul
