@@ -29,7 +29,7 @@ describe('runCommand', () => {
     expect(r[0]).toEqual({ kind: 'input', text: '$ help' });
     expect(last(r)).toEqual({
       kind: 'output',
-      text: 'commands: whoami · stack · projects · experience · contact · motto · clear',
+      text: 'commands: whois · stack · projects · experience · contact · motto · clear',
     });
   });
   test('empty returns same reference', () => {
@@ -49,13 +49,18 @@ describe('runCommand', () => {
     for (let i = 0; i < 10; i++) lines = runCommand('help', lines, portfolio());
     expect(lines.length).toBe(MAX_LINES);
   });
-  test('whoami strips trailing period', () => {
-    expect(last(runCommand('whoami', [], portfolio())).text).toBe(
+  test('whois strips trailing period', () => {
+    expect(last(runCommand('whois', [], portfolio())).text).toBe(
       'Mubarak Saeed Ibrahim. Senior Software Architect',
     );
   });
-  test('whoami fallback', () => {
-    expect(last(runCommand('whoami', [], portfolio({ headline: undefined }))).text).toBe(
+  test('whoami remains a silent alias', () => {
+    expect(last(runCommand('whoami', [], portfolio())).text).toBe(
+      last(runCommand('whois', [], portfolio())).text,
+    );
+  });
+  test('whois fallback', () => {
+    expect(last(runCommand('whois', [], portfolio({ headline: undefined }))).text).toBe(
       'Mubarak Saeed Ibrahim. Software engineer',
     );
   });
@@ -91,7 +96,7 @@ describe('runCommand', () => {
     );
   });
   test('quick commands', () => {
-    expect(QUICK_COMMANDS).toEqual(['help', 'whoami', 'stack', 'projects', 'contact', 'sudo']);
+    expect(QUICK_COMMANDS).toEqual(['help', 'whois', 'stack', 'projects', 'contact', 'sudo']);
   });
   test('no dashes in any output', () => {
     for (const c of [...QUICK_COMMANDS, 'experience', 'motto', 'zzz']) {

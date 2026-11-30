@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import type { Profile, Quote } from '@/lib/portfolio';
+import type { Portfolio, Quote } from '@/lib/portfolio';
+import { QUICK_COMMANDS, runCommand, type TerminalLine } from '@/lib/terminal';
+import { heroWorkEntries } from '@/lib/work';
 
 const FALLBACK_QUOTE: Quote = {
   id: 'fallback',
@@ -11,7 +12,6 @@ const FALLBACK_QUOTE: Quote = {
 };
 const TYPING_INTERVAL_MS = 50;
 const PAUSE_BETWEEN_QUOTES_MS = 1500;
-const CURSOR_BLINK_MS = 500;
 
 const useTypewriter = (text: string, onDone: () => void) => {
   const [typed, setTyped] = useState('');
@@ -36,15 +36,6 @@ const useTypewriter = (text: string, onDone: () => void) => {
   return typed;
 };
 
-const useBlink = () => {
-  const [visible, setVisible] = useState(true);
-  useEffect(() => {
-    const blink = setInterval(() => setVisible((previous) => !previous), CURSOR_BLINK_MS);
-    return () => clearInterval(blink);
-  }, []);
-  return visible;
-};
-
 const useRotatingQuote = (quotes: Quote[]) => {
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -57,62 +48,177 @@ const useRotatingQuote = (quotes: Quote[]) => {
   return { quote: quotes[index] ?? FALLBACK_QUOTE, next };
 };
 
-const TerminalDots = () => (
-  <div className="flex items-center px-3 sm:px-4 py-2 sm:py-3 border-b border-brand">
-    <div className="flex space-x-2" aria-hidden="true">
-      {['bg-red-500', 'bg-yellow-500', 'bg-green-500'].map((color) => (
-        <div key={color} className={`w-2.5 h-2.5 sm:w-3 sm:h-3 ${color} rounded-full`} />
-      ))}
-    </div>
+const Prompt = ({ children }: { children: React.ReactNode }) => (
+  <div className="text-ink-muted">
+    <span className="text-brand" aria-hidden="true">
+      ${' '}
+    </span>
+    {children}
   </div>
 );
 
-export const Home = ({ profile, quotes }: { profile: Profile; quotes: Quote[] }) => {
+const Block = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex flex-col gap-1.5">{children}</div>
+);
+
+export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
+  const { profile, quotes, experience, projects } = portfolio;
   const { quote, next } = useRotatingQuote(quotes);
   const typed = useTypewriter(quote.quote, next);
-  const cursorVisible = useBlink();
+  const [lines, setLines] = useState<TerminalLine[]>([]);
+  const [value, setValue] = useState('');
+  const { featured, moreCount } = heroWorkEntries(projects);
+  const current = experience.find((e) => e.current);
+
+  const run = (command: string) => setLines((previous) => runCommand(command, previous, portfolio));
+
+  const subline = [
+    'Mubarak Saeed Ibrahim',
+    current && `${current.title} @ ${current.company}`,
+    profile.tagline,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <section
       id="home"
-      className="relative overflow-hidden min-h-screen flex items-start md:items-center justify-center px-4 sm:px-6 pt-32"
+      data-reveal
+      className="relative flex min-h-screen items-start justify-center px-4 pt-28 sm:px-6 md:items-center"
     >
       <div
-        className="hero-glow pointer-events-none absolute -inset-x-24 -top-24 bottom-0"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(100,255,218,0.05), transparent 70%)',
+        }}
         aria-hidden="true"
       />
-      <div className="relative z-10 max-w-4xl mx-auto w-full px-4 sm:px-8 lg:px-24">
-        <div className="border border-brand rounded-lg overflow-hidden bg-navy">
-          <TerminalDots />
-          <div className="p-4 sm:p-6 lg:p-8 font-mono h-[500px] sm:h-[520px] lg:h-[450px] flex flex-col justify-between">
-            <div className="text-brand text-sm sm:text-base lg:text-lg leading-relaxed whitespace-pre-line">
-              <h1 className="font-normal">$ {profile.introHeader}</h1>
-              <p className="mt-5">{profile.intro}</p>
-              <div className="mt-4">
-                $ &quot;{typed}&quot;
-                {cursorVisible && (
-                  <span className="bg-brand text-navy" aria-hidden="true">
-                    |
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <div className="space-y-4 sm:space-y-6">
-              <div className="text-brand/70 text-xs sm:text-sm">--- {quote.author}</div>
-              <div className="flex justify-center sm:justify-end">
-                <Button
-                  asChild
-                  variant="brand"
-                  className="px-4 sm:px-6 py-2 sm:py-3 text-sm sm:text-base font-mono w-full sm:w-auto"
-                >
-                  <a href="#about" aria-label="Learn more about me">
-                    {'>'} Know me_
-                  </a>
-                </Button>
-              </div>
-            </div>
+      <div className="reveal relative z-10 mx-auto w-full max-w-[1080px] overflow-hidden rounded-2xl border border-brand/25 bg-navy">
+        <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+          <div className="flex gap-2" aria-hidden="true">
+            {['#ef4444', '#eab308', '#22c55e'].map((color) => (
+              <span
+                key={color}
+                className="h-[11px] w-[11px] rounded-full"
+                style={{ backgroundColor: color }}
+              />
+            ))}
           </div>
+          <span className="font-mono text-xs text-ink-muted">~/codeswot</span>
+        </div>
+
+        <div className="flex flex-col gap-6 px-[clamp(20px,4vw,44px)] pb-5 pt-[clamp(28px,4vw,44px)] font-mono text-[15px] leading-[1.7]">
+          <Block>
+            <Prompt>whois codeswot</Prompt>
+            <h1 className="font-mono text-[clamp(26px,3.4vw,40px)] font-medium leading-tight tracking-[-0.02em] text-ink">
+              Hi <span aria-hidden="true">👋</span> I&apos;m Codeswot.
+              {profile.headline && (
+                <>
+                  <br />
+                  <span className="text-brand">{profile.headline}</span>
+                </>
+              )}
+            </h1>
+            <p className="text-ink-body">{subline}</p>
+          </Block>
+
+          <Block>
+            <Prompt>ls ~/work</Prompt>
+            <div className="flex flex-wrap gap-x-6">
+              {featured.map((project) => (
+                <a
+                  key={project.id}
+                  href={project.featured ? `#case-${project.id}` : '#projects'}
+                  className="text-brand hover:underline"
+                >
+                  {project.title}
+                </a>
+              ))}
+              <a href="#more-work" className="text-ink-muted hover:underline">
+                +{moreCount} more
+              </a>
+            </div>
+          </Block>
+
+          <Block>
+            <Prompt>echo $MOTTO</Prompt>
+            <p className="text-ink-body">
+              &quot;{typed}&quot;
+              <span className="term-cursor" aria-hidden="true" />
+            </p>
+          </Block>
+
+          <Block>
+            <div role="log" aria-live="polite" className="flex flex-col gap-1.5">
+              {lines.map((line, index) => (
+                <div
+                  key={index}
+                  className={`whitespace-pre-line ${
+                    line.kind === 'input'
+                      ? 'text-ink-muted'
+                      : line.kind === 'error'
+                        ? 'text-red-400'
+                        : 'text-ink-body'
+                  }`}
+                >
+                  {line.text}
+                </div>
+              ))}
+            </div>
+            <form
+              className="flex items-center gap-2 rounded-md focus-within:ring-2 focus-within:ring-brand/60"
+              onSubmit={(event) => {
+                event.preventDefault();
+                run(value);
+                setValue('');
+              }}
+            >
+              <label htmlFor="terminal-input" className="sr-only">
+                Terminal command
+              </label>
+              <span className="text-brand" aria-hidden="true">
+                $
+              </span>
+              <input
+                id="terminal-input"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                placeholder="type help"
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                className="min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-[rgba(100,255,218,0.6)]"
+              />
+            </form>
+          </Block>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border-t border-white/10 px-[clamp(20px,4vw,44px)] pb-[22px] pt-[18px]">
+          <div
+            className="flex min-w-0 flex-1 gap-2 overflow-x-auto"
+            style={{
+              maskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
+              WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
+            }}
+          >
+            {QUICK_COMMANDS.map((command) => (
+              <button
+                key={command}
+                type="button"
+                onClick={() => run(command)}
+                className="min-h-11 shrink-0 rounded-full border border-white/15 px-3.5 font-mono text-[13px] text-[#c3d0dd] hover:border-brand/50 md:min-h-9"
+              >
+                {command}
+              </button>
+            ))}
+          </div>
+          <a
+            href="#about"
+            aria-label="Learn more about me"
+            className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-brand px-6 font-mono font-semibold text-[#04201a]"
+          >
+            {'>'} Know me_
+          </a>
         </div>
       </div>
     </section>

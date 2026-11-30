@@ -38,7 +38,7 @@ export const PortfolioView = ({
     };
   }, []);
 
-  const { profile, quotes, mentors, experience, projects } = portfolio;
+  const { profile, mentors, experience, projects } = portfolio;
 
   return (
     <div className="min-h-screen relative">
@@ -46,7 +46,7 @@ export const PortfolioView = ({
       <FloatingLinks profile={profile} />
       <Navigation resume={profile.resume} />
       <main>
-        <Home profile={profile} quotes={quotes} />
+        <Home portfolio={portfolio} />
         <About profile={profile} mentors={mentors} />
         <Experience experience={experience} renderedAt={renderedAt} />
         <Projects projects={projects} />

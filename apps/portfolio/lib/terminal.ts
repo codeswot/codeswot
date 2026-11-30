@@ -5,7 +5,7 @@ export interface TerminalLine {
   text: string;
 }
 
-export const QUICK_COMMANDS = ['help', 'whoami', 'stack', 'projects', 'contact', 'sudo'] as const;
+export const QUICK_COMMANDS = ['help', 'whois', 'stack', 'projects', 'contact', 'sudo'] as const;
 export const MAX_LINES = 8;
 
 const FALLBACK_MOTTO = 'Always believe in your ability to achieve greatness';
@@ -15,7 +15,8 @@ function respond(cmd: string, { profile, quotes, experience, projects }: Portfol
   const out = (text: string): TerminalLine => ({ kind: 'output', text });
   switch (cmd) {
     case 'help':
-      return out('commands: whoami · stack · projects · experience · contact · motto · clear');
+      return out('commands: whois · stack · projects · experience · contact · motto · clear');
+    case 'whois':
     case 'whoami':
       return out(
         `Mubarak Saeed Ibrahim. ${(profile.headline ?? 'Software engineer').replace(/\.$/, '')}`,
