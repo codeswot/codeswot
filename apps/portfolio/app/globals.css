@@ -66,7 +66,7 @@ html:has(dialog[open], [data-scroll-lock]) {
 
   :focus-visible {
     outline: 2px solid #64ffda;
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 
   ::selection {
