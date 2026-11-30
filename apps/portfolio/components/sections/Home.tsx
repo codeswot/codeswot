@@ -89,7 +89,8 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          background: 'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(100,255,218,0.05), transparent 70%)',
+          background:
+            'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(100,255,218,0.05), transparent 70%)',
         }}
         aria-hidden="true"
       />
