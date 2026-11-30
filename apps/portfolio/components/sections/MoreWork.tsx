@@ -36,8 +36,9 @@ export const MoreWork = ({
 
   if (projects.length === 0) return null;
 
-  const showModeSwitch = filterOptions(projects, 'industry').length > 1;
-  const mode: FilterMode = showModeSwitch ? (chosenMode ?? defaultFilterMode(projects)) : 'stack';
+  // The Industry option is always shown, but disabled until some project has an industry.
+  const hasIndustries = filterOptions(projects, 'industry').length > 1;
+  const mode: FilterMode = hasIndustries ? (chosenMode ?? defaultFilterMode(projects)) : 'stack';
 
   const options = filterOptions(
     projects,
@@ -87,30 +88,31 @@ export const MoreWork = ({
             {countLabel}
           </p>
         </div>
-        {showModeSwitch && (
-          <div
-            role="group"
-            aria-label="Filter by"
-            className="inline-flex rounded-lg border border-white/[0.08] bg-navy p-0.5 font-mono text-xs"
-          >
-            {MODES.map((m) => {
-              const on = mode === m.key;
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pickMode(m.key)}
-                  className={`min-h-8 rounded-md px-3 transition-colors duration-200 ${
-                    on ? 'bg-brand/10 text-brand' : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        <div
+          role="group"
+          aria-label="Filter by"
+          className="inline-flex rounded-lg border border-white/[0.08] bg-navy p-0.5 font-mono text-xs"
+        >
+          {MODES.map((m) => {
+            const on = mode === m.key;
+            const disabled = m.key === 'industry' && !hasIndustries;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                aria-pressed={on}
+                disabled={disabled}
+                title={disabled ? 'No industries tagged yet' : undefined}
+                onClick={() => pickMode(m.key)}
+                className={`min-h-8 rounded-md px-3 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40 ${
+                  on ? 'bg-brand/10 text-brand' : 'text-ink-muted enabled:hover:text-ink'
+                }`}
+              >
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* One left-aligned row of chips: wraps on wide screens, scrolls sideways on phones */}

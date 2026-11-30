@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Chat } from '@/components/layout/Chat';
 import { Footer } from '@/components/layout/Footer';
 import { FloatingLinks } from '@/components/layout/FloatingLinks';
@@ -13,6 +13,7 @@ import { Home } from '@/components/sections/Home';
 import { Projects } from '@/components/sections/Projects';
 import { getPortfolio } from '@/lib/db';
 import type { Portfolio } from '@/lib/portfolio';
+import { applyCaseStudyFallback } from '@/lib/work';
 
 export const PortfolioView = ({
   initial,
@@ -39,14 +40,17 @@ export const PortfolioView = ({
     };
   }, []);
 
-  const { profile, mentors, experience, projects } = portfolio;
+  // Feature built-in-diagram projects until the owner marks case studies in the CMS.
+  const projects = useMemo(() => applyCaseStudyFallback(portfolio.projects), [portfolio.projects]);
+  const shown = useMemo(() => ({ ...portfolio, projects }), [portfolio, projects]);
+  const { profile, mentors, experience } = portfolio;
 
   return (
     <div className="min-h-screen relative">
       <RevealObserver />
       <Navigation resume={profile.resume} />
       <main id="main" tabIndex={-1} className="focus:outline-none">
-        <Home portfolio={portfolio} />
+        <Home portfolio={shown} />
         <About profile={profile} mentors={mentors} />
         <Projects projects={projects} />
         <Experience experience={experience} renderedAt={renderedAt} />

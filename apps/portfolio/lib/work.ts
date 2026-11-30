@@ -93,3 +93,32 @@ export function heroWorkEntries(projects: Project[]): { featured: Project[]; mor
     featured.length > 0 ? projects.length - featured.length : projects.length - shown.length;
   return { featured: shown, moreCount };
 }
+
+/** Projects with a hand-drawn architecture diagram in components/sections/diagrams. */
+export const BUILT_IN_DIAGRAMS = ['bookify', 'zendial', 'zapbook'] as const;
+
+const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]/g, '');
+const firstSentence = (text: string) => {
+  const trimmed = text.trim();
+  const match = /^.*?[.!?](?=\s|$)/.exec(trimmed);
+  return match ? match[0] : trimmed;
+};
+
+/**
+ * Until the owner marks case studies in the CMS, feature the projects that have a built-in
+ * diagram (matched by title) so "selected work" is never empty. Once any project is featured
+ * in the CMS, the CMS choice wins and the input is returned unchanged.
+ */
+export const applyCaseStudyFallback = (projects: Project[]): Project[] => {
+  if (projects.some((p) => p.featured)) return projects;
+  return projects.map((p) => {
+    const key = BUILT_IN_DIAGRAMS.find((d) => d === slug(p.title));
+    if (!key) return p;
+    return {
+      ...p,
+      featured: true,
+      diagram: p.diagram ?? key,
+      pitch: p.pitch ?? (firstSentence(p.description) || undefined),
+    };
+  });
+};

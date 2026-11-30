@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Project } from './portfolio';
 import {
+  applyCaseStudyFallback,
   defaultFilterMode,
   filterOptions,
   heroWorkEntries,
@@ -204,5 +205,32 @@ describe('defaultFilterMode', () => {
   test('stack when no project has industries', () => {
     expect(defaultFilterMode([project(), project({ technologies: techs('Go') })])).toBe('stack');
     expect(defaultFilterMode([])).toBe('stack');
+  });
+});
+
+describe('applyCaseStudyFallback', () => {
+  test('features projects that have a built-in diagram when none is featured', () => {
+    const result = applyCaseStudyFallback([
+      project({ title: 'Bookify', description: 'Offline-first ERP. Devices sync over mDNS.' }),
+      project({ title: 'Zendial', description: 'A dialer' }),
+      project({ title: 'Whitenoise' }),
+    ]);
+    expect(result.map((p) => [p.title, p.featured, p.diagram])).toEqual([
+      ['Bookify', true, 'bookify'],
+      ['Zendial', true, 'zendial'],
+      ['Whitenoise', false, undefined],
+    ]);
+    expect(result[0].pitch).toBe('Offline-first ERP.');
+    expect(result[1].pitch).toBe('A dialer');
+  });
+
+  test('leaves projects alone once any project is featured in the CMS', () => {
+    const input = [project({ title: 'Bookify' }), project({ title: 'Other', featured: true })];
+    expect(applyCaseStudyFallback(input)).toBe(input);
+  });
+
+  test('keeps a pitch the CMS already has', () => {
+    const [bookify] = applyCaseStudyFallback([project({ title: 'Bookify', pitch: 'Mine.' })]);
+    expect(bookify.pitch).toBe('Mine.');
   });
 });
