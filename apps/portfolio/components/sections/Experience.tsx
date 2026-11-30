@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { descriptionPoints, formatPeriod } from '@/lib/experience';
 import type { ExperienceItem } from '@/lib/portfolio';
 import { HighlightedText, NowBadge, RoleDetails } from './RoleDetails';
-import { SectionEyebrow, SectionTitle } from './SectionHeading';
+import { SectionEyebrow } from './SectionHeading';
 
 const STAGGER_MS = 60;
 const MAX_POINTS = 3;
@@ -38,24 +38,30 @@ const Row = ({
 
   return (
     <li
-      className="reveal relative flex flex-wrap gap-x-10 gap-y-2 pb-14"
+      className={`reveal relative md:grid md:grid-cols-[170px_minmax(0,1fr)] md:gap-x-10 ${last ? 'pb-0' : 'pb-10'}`}
       style={{ animationDelay: `${index * STAGGER_MS}ms` }}
     >
+      {/* Dot is 10px, centred on the period's first line (leading-5 = 20px). On md+ the title
+          button is min-h-11 with its 28px line centred (centre at 22px), so the left column is
+          offset 12px to put the period line (and dot) on the same centre. The connector runs 4px
+          below this dot to 4px above the next row's dot; its 2px border is centred on x=5. */}
       {!last && (
         <span
           aria-hidden="true"
-          className="absolute bottom-1.5 left-1 top-[22px] w-0 border-l-2 border-dotted border-[#8597ab]/55"
+          className="absolute bottom-[-1px] left-[4px] top-[19px] w-0 border-l-2 border-dotted border-[#8597ab]/55 md:bottom-[-13px] md:top-8"
         />
       )}
-      <div className="flex basis-[220px] flex-col gap-1 font-mono">
-        <span className="inline-flex items-center gap-2.5 text-[13px] text-ink-body">
+      <div className="mb-1 flex flex-col font-mono md:mb-0 md:pt-3">
+        <span className="relative flex items-center gap-2.5 text-xs leading-5 text-ink-body">
           <Dot current={item.current} />
           {period}
         </span>
-        {item.location && <span className="pl-5 text-xs text-ink-muted">{item.location}</span>}
+        {item.location && (
+          <span className="pl-5 text-xs leading-5 text-ink-muted">{item.location}</span>
+        )}
       </div>
-      <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-3.5">
-        <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[22px] font-semibold tracking-[-0.015em] text-ink">
+      <div className="flex min-w-0 flex-col gap-3">
+        <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold leading-7 tracking-[-0.01em] text-ink">
           <button
             type="button"
             aria-haspopup="dialog"
@@ -70,9 +76,9 @@ const Row = ({
           {item.current && <NowBadge />}
         </h3>
         {points.length > 0 && (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col space-y-2">
             {points.map((point) => (
-              <li key={point} className="flex gap-3 text-[17px] leading-[1.7] text-ink-body">
+              <li key={point} className="flex gap-3 text-[15px] leading-relaxed text-ink-body">
                 <span className="font-mono text-brand" aria-hidden="true">
                   ▹
                 </span>
@@ -87,7 +93,7 @@ const Row = ({
           type="button"
           aria-haspopup="dialog"
           onClick={onOpen}
-          className="min-h-11 self-start rounded-lg font-mono text-[13px] text-brand hover:underline"
+          className="min-h-11 self-start rounded-lg font-mono text-xs text-brand hover:underline"
         >
           details →
           <span className="sr-only">
@@ -119,10 +125,15 @@ export const Experience = ({
       aria-labelledby="experience-heading"
       className="border-y border-white/[0.06] bg-navy"
     >
-      <div className="mx-auto max-w-[1240px] px-[clamp(16px,3vw,40px)] py-[clamp(80px,9vw,128px)]">
-        <div className="reveal mb-14 flex flex-col gap-4">
+      <div className="mx-auto max-w-6xl px-4 py-32 sm:px-8 lg:px-24">
+        <div className="reveal mb-12 space-y-3">
           <SectionEyebrow number="03" label="experience" />
-          <SectionTitle id="experience-heading">From mobile engineer to CTO.</SectionTitle>
+          <h2
+            id="experience-heading"
+            className="max-w-2xl text-3xl font-bold leading-tight tracking-[-0.02em] text-ink"
+          >
+            From mobile engineer to CTO.
+          </h2>
         </div>
         <ol>
           {experience.map((item, index) => (

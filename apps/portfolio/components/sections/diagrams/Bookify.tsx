@@ -5,9 +5,9 @@ export const bookifyAriaLabel =
 
 export const Bookify = () => (
   <div className="flex flex-wrap items-stretch gap-y-4">
-    <Zone label="branch · works offline" className="flex-[1_1_400px]">
+    <Zone label="branch · works offline" className="min-w-0 flex-[1_1_400px]">
       {/* Below sm the mDNS arrows drop out and the nodes sit in a 3-column grid. */}
-      <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-0">
+      <div className="grid gap-2 sm:flex sm:items-center sm:gap-0">
         <Node title="Flutter POS" sub="SQLite" className="sm:flex-1" />
         <HArrow label="mDNS" both className="hidden basis-[60px] sm:flex" />
         <Node title="Flutter POS" sub="SQLite" className="sm:flex-1" />
@@ -27,12 +27,12 @@ export const Bookify = () => (
       className="basis-[160px] !px-4"
     />
 
-    <Zone label="cloud" className="flex-[1_1_400px]">
-      <div className="flex items-center">
+    <Zone label="cloud" className="min-w-0 flex-[1_1_400px]">
+      <div className="grid gap-2 sm:flex sm:items-center sm:gap-0">
         <Node title="NestJS API" sub="multi-tenant" className="flex-1" />
-        <HArrow className="basis-[34px]" />
+        <HArrow className="hidden basis-[34px] sm:flex" />
         <Node title="PgBouncer" sub="connection pool" className="flex-1" />
-        <HArrow className="basis-[34px]" />
+        <HArrow className="hidden basis-[34px] sm:flex" />
         <Node
           title="PostgreSQL"
           sub="one active license per device, enforced in the DB"

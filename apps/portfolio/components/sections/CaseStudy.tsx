@@ -10,7 +10,7 @@ const Block = ({ label, text }: { label: string; text?: string }) =>
   text ? (
     <div className="flex flex-col gap-2">
       <span className={LABEL}>{label}</span>
-      <p className="text-[17px] leading-[1.7] text-ink-body">{text}</p>
+      <p className="text-[15px] leading-relaxed text-ink-body">{text}</p>
     </div>
   ) : null;
 
@@ -21,9 +21,7 @@ const DiagramPanel = ({ diagramKey, lead }: { diagramKey?: string; lead: boolean
   return (
     <div
       className={`bg-navy-panel ${
-        lead
-          ? 'border-b border-white/[0.06] p-[clamp(24px,4vw,48px)]'
-          : 'flex flex-col justify-center p-[clamp(24px,4vw,44px)]'
+        lead ? 'border-b border-white/[0.06] p-6 md:p-8' : 'flex flex-col justify-center p-6 md:p-8'
       }`}
     >
       <p className="mb-5 font-mono text-xs uppercase tracking-[0.06em] text-ink-muted">
@@ -65,7 +63,7 @@ export const CaseStudy = ({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 break-all font-mono text-[13px] text-ink-body transition-colors hover:text-brand"
+          className="inline-flex items-center gap-1.5 break-all font-mono text-xs text-ink-body transition-colors hover:text-brand"
         >
           {linkLabel(href)} <span aria-hidden="true">↗</span>
           <span className="sr-only"> (opens in new tab)</span>
@@ -74,15 +72,15 @@ export const CaseStudy = ({
     </div>
   );
   const title = (
-    <h3 id={titleId} className="text-[clamp(30px,4vw,40px)] font-bold tracking-[-0.035em] text-ink">
+    <h3 id={titleId} className="text-2xl font-bold tracking-[-0.02em] text-ink">
       {project.title}
     </h3>
   );
   const pitchEl = pitch ? (
-    <p className="text-[19px] leading-[1.55] text-[#dce6f0]">{pitch}</p>
+    <p className="text-base leading-relaxed text-[#dce6f0]">{pitch}</p>
   ) : null;
   const stackEl = stack ? (
-    <p className="font-mono text-[13px] leading-[1.7] text-[#9ff5df]">{stack}</p>
+    <p className="font-mono text-xs leading-relaxed text-[#9ff5df]">{stack}</p>
   ) : null;
   const metaEl = meta ? <p className="font-mono text-xs text-ink-muted">{meta}</p> : null;
   const button = (
@@ -108,15 +106,15 @@ export const CaseStudy = ({
         className={`${shell} scroll-mt-24`}
       >
         <DiagramPanel diagramKey={project.diagram} lead />
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-x-14 gap-y-10 p-[clamp(24px,4vw,48px)]">
-          <div className="flex flex-col gap-[18px]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] gap-x-10 gap-y-8 p-6 md:p-8">
+          <div className="flex flex-col gap-4">
             {header}
             {title}
             {pitchEl}
             {metaEl}
             {button}
           </div>
-          <div className="flex flex-col gap-[22px]">
+          <div className="flex flex-col gap-5">
             <Block label="The problem" text={project.problem} />
             <Block label="What I built" text={project.built} />
             {stackEl}
@@ -129,7 +127,7 @@ export const CaseStudy = ({
   // Mirrors board D: the second case has the diagram on the left, the third on the right.
   const diagramFirst = index % 2 === 1;
   const text = (
-    <div className="flex flex-col gap-[18px] p-[clamp(24px,4vw,48px)]">
+    <div className="flex flex-col gap-4 p-6 md:p-8">
       {header}
       {title}
       {pitchEl}
@@ -147,7 +145,7 @@ export const CaseStudy = ({
       id={`case-${project.id}`}
       aria-labelledby={titleId}
       className={`${shell} scroll-mt-24 ${
-        hasDiagram ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))]' : ''
+        hasDiagram ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))]' : ''
       }`}
     >
       {diagramFirst ? (

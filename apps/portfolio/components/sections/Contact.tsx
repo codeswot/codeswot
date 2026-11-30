@@ -32,34 +32,25 @@ export const Contact = ({ profile }: { profile: Profile }) => {
   };
 
   return (
-    <section
-      id="contact"
-      data-reveal
-      aria-labelledby="contact-heading"
-      className="mx-auto max-w-[1240px] px-[clamp(16px,3vw,40px)] pb-[clamp(96px,9vw,128px)] pt-[clamp(80px,9vw,128px)]"
-    >
-      <div
-        className="reveal flex flex-col gap-7 rounded-2xl border border-white/[0.08] bg-navy p-[clamp(32px,6vw,80px)]"
-        style={{
-          backgroundImage:
-            'radial-gradient(80% 120% at 100% 0%, rgba(100,255,218,0.1), transparent 60%)',
-        }}
-      >
-        <SectionEyebrow number="04" label="contact" />
-        <h2
-          id="contact-heading"
-          className="max-w-[900px] text-[clamp(36px,5vw,64px)] font-bold leading-[1.02] tracking-[-0.04em] text-ink"
-        >
-          Need something built that can&apos;t afford to break? Let&apos;s talk.
-        </h2>
+    <section id="contact" data-reveal aria-labelledby="contact-heading" className="px-6 py-32">
+      <div className="reveal mx-auto max-w-2xl px-4 text-center sm:px-8 lg:px-0">
+        <div className="mb-10 space-y-3">
+          <SectionEyebrow number="04" label="contact" />
+          <h2
+            id="contact-heading"
+            className="text-3xl font-bold leading-tight tracking-[-0.02em] text-ink"
+          >
+            Need something built that can&apos;t afford to break? Let&apos;s talk.
+          </h2>
+        </div>
         {profile.email && (
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="break-all font-mono text-xl text-ink">{profile.email}</span>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <span className="break-all font-mono text-lg text-ink">{profile.email}</span>
             <button
               type="button"
               onClick={() => void copyEmail()}
               aria-label="Copy email address"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/5 px-3 font-mono text-[13px] text-[#c3d0dd] transition-colors duration-200 hover:text-brand"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/[0.12] bg-white/5 px-3 font-mono text-xs text-[#c3d0dd] transition-colors duration-200 hover:text-brand"
             >
               {copy === 'copied' ? (
                 <Check size={14} aria-hidden="true" />
@@ -75,11 +66,11 @@ export const Contact = ({ profile }: { profile: Profile }) => {
             </span>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3 border-t border-white/[0.08] pt-8">
           {profile.email && (
             <a
               href={`mailto:${profile.email}`}
-              className="inline-flex min-h-[52px] items-center rounded-full bg-brand px-7 font-mono transition-colors duration-200 hover:bg-brand/90 text-base font-semibold text-[#04201a]"
+              className="inline-flex min-h-11 items-center rounded-full bg-brand px-6 font-mono text-sm font-semibold text-[#04201a] transition-colors duration-200 hover:bg-brand/90"
             >
               Email me_
             </a>
@@ -88,7 +79,7 @@ export const Contact = ({ profile }: { profile: Profile }) => {
             type="button"
             onClick={() => setFormOpen(true)}
             aria-haspopup="dialog"
-            className="inline-flex min-h-[52px] items-center gap-2 rounded-full border border-brand/45 px-6 font-mono text-base text-brand transition-colors duration-200 hover:bg-brand/10"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand/45 px-6 font-mono text-sm text-brand transition-colors duration-200 hover:bg-brand/10"
           >
             <MessageSquare size={16} aria-hidden="true" />
             Contact form

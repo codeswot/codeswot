@@ -9,7 +9,7 @@ export const socialLinks = (profile: Profile) => [
 
 export const FloatingLinks = ({ profile }: { profile: Profile }) => (
   <>
-    <div className="fixed bottom-0 left-6 z-20 hidden flex-col items-center gap-4 min-[1280px]:flex">
+    <div className="fixed bottom-0 left-6 z-20 hidden flex-col items-center gap-4 lg:flex">
       <ul className="flex flex-col items-center gap-4">
         {socialLinks(profile).map(({ label, href, Icon }) => (
           <li key={label}>
@@ -28,7 +28,7 @@ export const FloatingLinks = ({ profile }: { profile: Profile }) => (
       <div className="h-24 w-px bg-[#8597ab]/50" aria-hidden="true" />
     </div>
 
-    <div className="fixed right-6 top-32 z-20 hidden flex-col items-center gap-6 min-[1280px]:flex">
+    <div className="fixed right-6 top-32 z-20 hidden flex-col items-center gap-6 lg:flex">
       <a
         href={`mailto:${profile.email}`}
         style={{ writingMode: 'vertical-rl' }}

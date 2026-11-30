@@ -77,10 +77,7 @@ export const MoreWork = ({
   };
 
   return (
-    <div
-      id="more-work"
-      className={`reveal scroll-mt-24 ${spaced ? 'mt-[clamp(80px,10vw,160px)]' : ''}`}
-    >
+    <div id="more-work" className={`reveal scroll-mt-24 ${spaced ? 'mt-20' : ''}`}>
       <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex flex-col gap-1.5">
           <h3 className="text-2xl font-semibold tracking-[-0.02em] text-ink">More work</h3>
@@ -164,15 +161,15 @@ export const MoreWork = ({
                 type="button"
                 aria-haspopup="dialog"
                 onClick={() => onOpen(project)}
-                className="group grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] items-baseline gap-x-8 gap-y-2 px-2 py-6 text-left transition-colors duration-200 hover:bg-brand/[0.03]"
+                className="group grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] items-baseline gap-x-8 gap-y-2 px-2 py-5 text-left transition-colors duration-200 hover:bg-brand/[0.03]"
               >
-                <span className="inline-block text-xl font-semibold tracking-[-0.02em] text-ink transition-transform duration-200 group-hover:translate-x-1">
+                <span className="inline-block text-lg font-semibold tracking-[-0.02em] text-ink transition-colors duration-200 group-hover:text-brand">
                   {project.title}
                 </span>
-                <span className="line-clamp-3 text-[15px] leading-[1.6] text-ink-body">
+                <span className="line-clamp-2 text-sm leading-relaxed text-ink-body">
                   {project.description}
                 </span>
-                <span className="flex flex-col gap-1 font-mono text-[13px] text-ink-muted">
+                <span className="flex flex-col gap-1 font-mono text-xs text-ink-muted">
                   {project.industries.length > 0 && (
                     <span className="text-[#9ff5df]">{project.industries.join(' · ')}</span>
                   )}
