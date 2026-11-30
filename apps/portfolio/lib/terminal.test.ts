@@ -26,8 +26,9 @@ const last = (lines: TerminalLine[]) => lines[lines.length - 1];
 describe('runCommand', () => {
   test('trims and lowercases', () => {
     const r = runCommand('  HELP ', [], portfolio());
-    expect(r[0]).toEqual({ kind: 'input', text: '$ help' });
+    expect(r[0]).toEqual({ id: 1, kind: 'input', text: '$ help' });
     expect(last(r)).toEqual({
+      id: 2,
       kind: 'output',
       text: 'commands: whois · stack · projects · experience · contact · motto · clear',
     });
@@ -42,12 +43,25 @@ describe('runCommand', () => {
   });
   test('unknown is an error', () => {
     const r = runCommand('foo', [], portfolio());
-    expect(last(r)).toEqual({ kind: 'error', text: 'command not found: foo. try help' });
+    expect(last(r)).toEqual({ id: 2, kind: 'error', text: 'command not found: foo. try help' });
   });
   test('keeps last 8 lines', () => {
     let lines: TerminalLine[] = [];
     for (let i = 0; i < 10; i++) lines = runCommand('help', lines, portfolio());
     expect(lines.length).toBe(MAX_LINES);
+  });
+  test('ids are unique and increasing across the cap', () => {
+    let lines: TerminalLine[] = [];
+    const seen: number[] = [];
+    for (let i = 0; i < 10; i++) {
+      lines = runCommand('help', lines, portfolio());
+      seen.push(...lines.map((l) => l.id));
+    }
+    const ids = lines.map((l) => l.id);
+    expect(ids).toEqual([...ids].sort((a, b) => a - b));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids[ids.length - 1]).toBe(20);
+    expect(ids[0]).toBe(13);
   });
   test('whois strips trailing period', () => {
     expect(last(runCommand('whois', [], portfolio())).text).toBe(

@@ -45,7 +45,7 @@ export const PortfolioView = ({
     <div className="min-h-screen relative">
       <RevealObserver />
       <Navigation resume={profile.resume} />
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} className="focus:outline-none">
         <Home portfolio={portfolio} />
         <About profile={profile} mentors={mentors} />
         <Projects projects={projects} />

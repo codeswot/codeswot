@@ -110,7 +110,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
         }}
         aria-hidden="true"
       />
-      <div className="reveal relative z-10 mx-auto w-full max-w-[1080px] overflow-hidden rounded-2xl border border-brand/25 bg-navy">
+      <div className="relative z-10 mx-auto w-full max-w-[1080px] overflow-hidden rounded-2xl border border-brand/25 bg-navy">
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
           <div className="flex gap-2" aria-hidden="true">
             {['#ef4444', '#eab308', '#22c55e'].map((color) => (
@@ -158,9 +158,11 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                   {toDirectory(project.title)}
                 </a>
               ))}
-              <a href="#more-work" className="text-ink-muted hover:underline">
-                +{moreCount} more
-              </a>
+              {moreCount > 0 && (
+                <a href="#more-work" className="text-ink-muted hover:underline">
+                  +{moreCount} more
+                </a>
+              )}
             </div>
           </Block>
 
@@ -174,9 +176,9 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
 
           <Block>
             <div role="log" aria-live="polite" className="flex flex-col gap-1.5">
-              {lines.map((line, index) => (
+              {lines.map((line) => (
                 <div
-                  key={index}
+                  key={line.id}
                   className={`whitespace-pre-line ${
                     line.kind === 'input'
                       ? 'text-ink-muted'
@@ -219,7 +221,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
 
         <div className="flex items-center justify-between gap-4 border-t border-white/10 px-[clamp(20px,4vw,44px)] pb-[22px] pt-[18px]">
           <div
-            className="flex min-w-0 flex-1 gap-2 overflow-x-auto"
+            className="-mx-1 -my-1.5 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-1.5"
             style={{
               maskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
               WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
@@ -230,7 +232,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                 key={command}
                 type="button"
                 onClick={() => run(command)}
-                className="min-h-11 shrink-0 rounded-full border border-white/15 px-3.5 font-mono text-[13px] text-[#c3d0dd] hover:border-brand/50 md:min-h-9"
+                className="min-h-11 shrink-0 rounded-full border border-white/15 px-3.5 font-mono text-[13px] text-[#c3d0dd] hover:border-brand/50 [@media(pointer:fine)]:min-h-9"
               >
                 {command}
               </button>

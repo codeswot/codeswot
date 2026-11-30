@@ -1,6 +1,7 @@
 import type { Portfolio } from './portfolio';
 
 export interface TerminalLine {
+  id: number;
   kind: 'input' | 'output' | 'error';
   text: string;
 }
@@ -11,8 +12,10 @@ export const MAX_LINES = 8;
 const FALLBACK_MOTTO = 'Always believe in your ability to achieve greatness';
 const PROJECT_LIMIT = 8;
 
-function respond(cmd: string, { profile, quotes, experience, projects }: Portfolio): TerminalLine {
-  const out = (text: string): TerminalLine => ({ kind: 'output', text });
+type Reply = Omit<TerminalLine, 'id'>;
+
+function respond(cmd: string, { profile, quotes, experience, projects }: Portfolio): Reply {
+  const out = (text: string): Reply => ({ kind: 'output', text });
   switch (cmd) {
     case 'help':
       return out('commands: whois · stack · projects · experience · contact · motto · clear');
@@ -55,6 +58,8 @@ export function runCommand(
   const cmd = raw.trim().toLowerCase();
   if (!cmd) return lines;
   if (cmd === 'clear') return [];
-  const input: TerminalLine = { kind: 'input', text: `$ ${cmd}` };
-  return [...lines, input, respond(cmd, portfolio)].slice(-MAX_LINES);
+  const first = (lines[lines.length - 1]?.id ?? 0) + 1;
+  const input: TerminalLine = { id: first, kind: 'input', text: `$ ${cmd}` };
+  const reply: TerminalLine = { id: first + 1, ...respond(cmd, portfolio) };
+  return [...lines, input, reply].slice(-MAX_LINES);
 }

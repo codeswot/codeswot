@@ -31,7 +31,14 @@ export const ProjectDetails = ({
   const summary = project?.pitch?.trim() ? project.pitch : (project?.description ?? '');
   const meta = project ? projectMeta(project) : '';
   const links = project
-    ? [...new Set(project.links.filter((l) => l.trim()).map((l) => normalizeLink(l.trim())))]
+    ? [
+        ...new Set(
+          project.links
+            .filter((l) => l.trim())
+            .map((l) => normalizeLink(l.trim()))
+            .filter((href): href is string => href !== undefined),
+        ),
+      ]
     : [];
 
   return (

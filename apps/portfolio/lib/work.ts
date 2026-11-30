@@ -61,8 +61,12 @@ export function stackLabel(project: Project, max = 3): string {
   return names.length > max ? `${label} +${names.length - max}` : label;
 }
 
-export function normalizeLink(link: string): string {
-  return /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : `https://${link}`;
+const ALLOWED_SCHEMES = new Set(['http', 'https', 'mailto']);
+
+export function normalizeLink(link: string): string | undefined {
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(link)?.[1];
+  if (!scheme) return `https://${link}`;
+  return ALLOWED_SCHEMES.has(scheme.toLowerCase()) ? link : undefined;
 }
 
 export function projectHref(project: Project): string | undefined {
@@ -85,5 +89,7 @@ export function projectMeta(project: Project): string {
 export function heroWorkEntries(projects: Project[]): { featured: Project[]; moreCount: number } {
   const featured = projects.filter((p) => p.featured);
   const shown = (featured.length > 0 ? featured : projects).slice(0, 3);
-  return { featured: shown, moreCount: projects.length - shown.length };
+  const moreCount =
+    featured.length > 0 ? projects.length - featured.length : projects.length - shown.length;
+  return { featured: shown, moreCount };
 }

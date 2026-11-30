@@ -40,7 +40,14 @@ export const RoleDetails = ({
   const titleId = useId();
   const points = item ? descriptionPoints(item.description) : [];
   const meta = item ? [formatPeriod(item, now), item.location].filter(Boolean).join(' · ') : '';
-  const links = item?.links.filter((link) => link.trim().length > 0) ?? [];
+  const links = [
+    ...new Set(
+      (item?.links ?? [])
+        .filter((link) => link.trim().length > 0)
+        .map((link) => normalizeLink(link.trim()))
+        .filter((href): href is string => href !== undefined),
+    ),
+  ];
 
   return (
     <Modal
@@ -80,15 +87,13 @@ export const RoleDetails = ({
               {links.map((link) => (
                 <a
                   key={link}
-                  href={normalizeLink(link)}
+                  href={link}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 transition-colors duration-200 hover:bg-brand/90 font-mono text-sm font-semibold text-[#04201a]"
                 >
-                  <span aria-hidden="true">{linkLabel(normalizeLink(link))} ↗</span>
-                  <span className="sr-only">
-                    {linkLabel(normalizeLink(link))} (opens in new tab)
-                  </span>
+                  <span aria-hidden="true">{linkLabel(link)} ↗</span>
+                  <span className="sr-only">{linkLabel(link)} (opens in new tab)</span>
                 </a>
               ))}
             </div>

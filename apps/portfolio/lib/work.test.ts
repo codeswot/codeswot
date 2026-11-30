@@ -154,11 +154,18 @@ describe('heroWorkEntries', () => {
     expect(r.featured).toEqual(ps.slice(0, 3));
     expect(r.moreCount).toBe(2);
   });
+  test('moreCount counts only non-featured when some are featured', () => {
+    const ps = [...Array.from({ length: 5 }, () => project({ featured: true })), project()];
+    expect(heroWorkEntries(ps).moreCount).toBe(1);
+    expect(
+      heroWorkEntries(Array.from({ length: 2 }, () => project({ featured: true }))).moreCount,
+    ).toBe(0);
+  });
   test('caps featured at 3', () => {
     const ps = [...Array.from({ length: 4 }, () => project({ featured: true })), project()];
     const r = heroWorkEntries(ps);
     expect(r.featured.length).toBe(3);
-    expect(r.moreCount).toBe(2);
+    expect(r.moreCount).toBe(1);
   });
 });
 
@@ -166,6 +173,13 @@ describe('normalizeLink / linkLabel', () => {
   test('normalizes bare domains', () => {
     expect(normalizeLink('zapbook.space')).toBe('https://zapbook.space');
     expect(normalizeLink('mailto:a@b.c')).toBe('mailto:a@b.c');
+  });
+  test('rejects non http/https/mailto schemes', () => {
+    expect(normalizeLink('javascript:alert(1)')).toBeUndefined();
+    expect(normalizeLink('JavaScript:alert(1)')).toBeUndefined();
+    expect(normalizeLink('data:text/html,x')).toBeUndefined();
+    expect(normalizeLink('http://x.dev')).toBe('http://x.dev');
+    expect(projectHref(project({ links: ['javascript:alert(1)'] }))).toBeUndefined();
   });
   test('labels strip scheme and trailing slash', () => {
     expect(linkLabel('https://zendial.geeksaxis.com/')).toBe('zendial.geeksaxis.com');

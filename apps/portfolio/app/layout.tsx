@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     lastName: 'Ibrahim',
     username: 'codeswot',
     url: SITE_URL,
-    siteName: 'Codeswot — Mubarak Saeed Ibrahim',
+    siteName: 'Codeswot · Mubarak Saeed Ibrahim',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: 'en_US',

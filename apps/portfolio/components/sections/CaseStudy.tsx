@@ -102,7 +102,11 @@ export const CaseStudy = ({
 
   if (lead) {
     return (
-      <article id={`case-${project.id}`} aria-labelledby={titleId} className={shell}>
+      <article
+        id={`case-${project.id}`}
+        aria-labelledby={titleId}
+        className={`${shell} scroll-mt-24`}
+      >
         <DiagramPanel diagramKey={project.diagram} lead />
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] gap-x-14 gap-y-10 p-[clamp(24px,4vw,48px)]">
           <div className="flex flex-col gap-[18px]">
@@ -142,7 +146,7 @@ export const CaseStudy = ({
     <article
       id={`case-${project.id}`}
       aria-labelledby={titleId}
-      className={`${shell} ${
+      className={`${shell} scroll-mt-24 ${
         hasDiagram ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))]' : ''
       }`}
     >
