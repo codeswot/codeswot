@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Chat } from '@/components/layout/Chat';
+import { Footer } from '@/components/layout/Footer';
 import { FloatingLinks } from '@/components/layout/FloatingLinks';
 import { Navigation } from '@/components/layout/Navigation';
 import { RevealObserver } from '@/components/layout/RevealObserver';
@@ -50,8 +51,9 @@ export const PortfolioView = ({
         <About profile={profile} mentors={mentors} />
         <Experience experience={experience} renderedAt={renderedAt} />
         <Projects projects={projects} />
-        <Contact profile={profile} year={new Date(renderedAt).getUTCFullYear()} />
+        <Contact profile={profile} />
       </main>
+      <Footer profile={profile} year={new Date(renderedAt).getUTCFullYear()} />
       <Chat avatar={profile.profilePhoto} />
     </div>
   );
