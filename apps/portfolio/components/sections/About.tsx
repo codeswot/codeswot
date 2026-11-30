@@ -89,7 +89,12 @@ export const About = ({ profile, mentors }: { profile: Profile; mentors: Mentor[
   const closeMentor = () => setActiveMentor(null);
 
   return (
-    <section id="about" data-reveal className="px-6 py-32" aria-labelledby="about-heading">
+    <section
+      id="about"
+      data-reveal
+      className="overflow-x-clip px-6 py-32"
+      aria-labelledby="about-heading"
+    >
       {/* New board D styling (eyebrow, captioned photo, stack.txt card) at the original site's
           proportions: max-w-6xl column, body-size text, ~288px square photo, text left. */}
       <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-24">

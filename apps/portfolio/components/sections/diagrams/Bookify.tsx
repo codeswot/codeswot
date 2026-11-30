@@ -1,11 +1,13 @@
-import { HArrow, Node, Zone } from './parts';
+import { HArrow, Node, VArrow, Zone } from './parts';
 
 export const bookifyAriaLabel =
   'Bookify architecture. In a branch, Flutter POS devices each keep a local SQLite database and find each other over mDNS, syncing as a local mesh with no internet. When the internet returns, PowerSync reconciles them with the cloud, where a multi-tenant NestJS API reaches PostgreSQL through PgBouncer. PostgreSQL enforces one active license per device. Redis and a Next.js web app sit alongside the API.';
 
 export const Bookify = () => (
-  <div className="flex flex-wrap items-stretch gap-y-4">
-    <Zone label="branch · works offline" className="min-w-0 flex-[1_1_400px]">
+  // Top to bottom: branch (offline mesh) → PowerSync → cloud. Vertical so the sync arrow always
+  // points at the cloud, whatever the column width.
+  <div className="flex flex-col">
+    <Zone label="branch · works offline" className="min-w-0">
       {/* Below sm the mDNS arrows drop out and the nodes sit in a 3-column grid. */}
       <div className="grid gap-2 sm:flex sm:items-center sm:gap-0">
         <Node title="Flutter POS" sub="SQLite" className="sm:flex-1" />
@@ -20,14 +22,9 @@ export const Bookify = () => (
       </p>
     </Zone>
 
-    <HArrow
-      label="PowerSync"
-      sub="when the internet returns"
-      flow
-      className="basis-[160px] !px-4"
-    />
+    <VArrow label="PowerSync · when the internet returns" flow />
 
-    <Zone label="cloud" className="min-w-0 flex-[1_1_400px]">
+    <Zone label="cloud" className="min-w-0">
       <div className="grid gap-2 sm:flex sm:items-center sm:gap-0">
         <Node title="NestJS API" sub="multi-tenant" className="flex-1" />
         <HArrow className="hidden basis-[34px] sm:flex" />
