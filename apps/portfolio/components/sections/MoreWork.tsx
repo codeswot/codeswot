@@ -1,0 +1,178 @@
+'use client';
+
+import { useState } from 'react';
+import type { Project } from '@/lib/portfolio';
+import {
+  PAGE_SIZE,
+  filterOptions,
+  matchesFilter,
+  paginate,
+  stackLabel,
+  type FilterMode,
+} from '@/lib/work';
+
+const MODES: { key: FilterMode; label: string }[] = [
+  { key: 'industry', label: 'Industry' },
+  { key: 'stack', label: 'Stack' },
+];
+
+export const MoreWork = ({
+  projects,
+  onOpen,
+  spaced = true,
+}: {
+  projects: Project[];
+  onOpen: (project: Project) => void;
+  spaced?: boolean;
+}) => {
+  const [mode, setMode] = useState<FilterMode>('industry');
+  const [filter, setFilter] = useState('All');
+  const [shown, setShown] = useState(PAGE_SIZE);
+
+  if (projects.length === 0) return null;
+
+  const options = filterOptions(projects, mode);
+  const filtered = projects.filter((p) => matchesFilter(p, mode, filter));
+  const { visible, remaining, canShowMore, canShowLess } = paginate(filtered, shown);
+  const countLabel =
+    `Showing ${visible.length} of ${filtered.length}` +
+    (filter === 'All' ? ' projects' : `${mode === 'industry' ? ' in ' : ' using '}${filter}`);
+
+  const pickMode = (next: FilterMode) => {
+    setMode(next);
+    setFilter('All');
+    setShown(PAGE_SIZE);
+  };
+  const pickFilter = (next: string) => {
+    setFilter(next);
+    setShown(PAGE_SIZE);
+  };
+
+  return (
+    <div
+      id="more-work"
+      className={`reveal scroll-mt-24 ${spaced ? 'mt-[clamp(80px,10vw,160px)]' : ''}`}
+    >
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <div className="flex flex-col gap-2">
+          <h3 className="text-[28px] font-semibold tracking-[-0.02em] text-ink">More work</h3>
+          <p aria-live="polite" className="font-mono text-[13px] text-ink-muted">
+            {countLabel}
+          </p>
+        </div>
+        <div className="flex max-w-[760px] flex-col items-start gap-3 sm:items-end">
+          <div
+            role="group"
+            aria-label="Filter by"
+            className="inline-flex rounded-full border border-white/[0.08] bg-navy p-[3px]"
+          >
+            {MODES.map((m) => {
+              const on = mode === m.key;
+              return (
+                <button
+                  key={m.key}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pickMode(m.key)}
+                  className={`min-h-[34px] rounded-full px-3.5 font-mono text-xs transition-colors ${
+                    on ? 'bg-brand/[0.14] text-brand' : 'text-ink-body hover:text-ink'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+          <div
+            role="group"
+            aria-label={
+              mode === 'industry' ? 'Filter more work by industry' : 'Filter more work by stack'
+            }
+            className="flex flex-wrap gap-2 sm:justify-end"
+          >
+            {options.map((option) => {
+              const on = filter === option.label;
+              return (
+                <button
+                  key={option.label}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => pickFilter(option.label)}
+                  className={`min-h-10 rounded-full border px-3.5 font-mono text-[13px] transition-colors ${
+                    on
+                      ? 'border-brand bg-brand text-[#04201a]'
+                      : 'border-white/[0.14] text-[#c3d0dd] hover:border-brand/45'
+                  }`}
+                >
+                  {option.label} <span className="opacity-65">{option.count}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <ul className="border-t border-white/[0.08]">
+        {visible.map((project) => {
+          const stack = stackLabel(project);
+          return (
+            <li key={project.id} className="border-b border-white/[0.08]">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => onOpen(project)}
+                className="group grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,220px),1fr))] items-baseline gap-x-8 gap-y-2 px-2 py-6 text-left transition-colors duration-200 hover:bg-brand/[0.03]"
+              >
+                <span className="inline-block text-xl font-semibold tracking-[-0.02em] text-ink transition-transform duration-200 group-hover:translate-x-1">
+                  {project.title}
+                </span>
+                <span className="text-[15px] leading-[1.6] text-ink-body">
+                  {project.description}
+                </span>
+                <span className="flex flex-col gap-1 font-mono text-[13px] text-ink-muted">
+                  {project.industries.length > 0 && (
+                    <span className="text-[#9ff5df]">{project.industries.join(' · ')}</span>
+                  )}
+                  <span>
+                    {stack}
+                    {stack && ' '}
+                    <span
+                      aria-hidden="true"
+                      className="text-ink-muted transition-colors group-hover:text-brand"
+                    >
+                      →
+                    </span>
+                    <span className="sr-only"> (view details)</span>
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {(canShowMore || canShowLess) && (
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {canShowMore && (
+            <button
+              type="button"
+              onClick={() => setShown((s) => s + PAGE_SIZE)}
+              className="min-h-12 rounded-full border border-brand/45 px-6 font-mono text-sm text-brand transition-colors hover:bg-brand/10"
+            >
+              Show more ({remaining})
+            </button>
+          )}
+          {canShowLess && (
+            <button
+              type="button"
+              onClick={() => setShown(PAGE_SIZE)}
+              className="min-h-12 rounded-full border border-white/[0.14] px-6 font-mono text-sm text-[#c3d0dd] transition-colors hover:border-brand/45"
+            >
+              Show less
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

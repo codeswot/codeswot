@@ -53,10 +53,25 @@ export function stackLabel(project: Project, max = 3): string {
   return names.length > max ? `${label} +${names.length - max}` : label;
 }
 
+export function normalizeLink(link: string): string {
+  return /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : `https://${link}`;
+}
+
 export function projectHref(project: Project): string | undefined {
   const link = project.links[0];
-  if (!link) return undefined;
-  return /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : `https://${link}`;
+  return link ? normalizeLink(link) : undefined;
+}
+
+export function linkLabel(href: string): string {
+  return href.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/\/$/, '');
+}
+
+export function projectMeta(project: Project): string {
+  const parts: string[] = [];
+  if (project.role?.trim()) parts.push(`Role: ${project.role.trim()}`);
+  if (project.year?.trim()) parts.push(`Year: ${project.year.trim()}`);
+  if (project.team?.trim()) parts.push(`Team: ${project.team.trim()}`);
+  return parts.join(' · ');
 }
 
 export function heroWorkEntries(projects: Project[]): { featured: Project[]; moreCount: number } {

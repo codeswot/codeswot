@@ -3,9 +3,12 @@ import type { Project } from './portfolio';
 import {
   filterOptions,
   heroWorkEntries,
+  linkLabel,
   matchesFilter,
+  normalizeLink,
   paginate,
   projectHref,
+  projectMeta,
   splitProjects,
   stackLabel,
 } from './work';
@@ -136,12 +139,30 @@ describe('heroWorkEntries', () => {
     expect(r.moreCount).toBe(2);
   });
   test('caps featured at 3', () => {
-    const ps = [
-      ...Array.from({ length: 4 }, () => project({ featured: true })),
-      project(),
-    ];
+    const ps = [...Array.from({ length: 4 }, () => project({ featured: true })), project()];
     const r = heroWorkEntries(ps);
     expect(r.featured.length).toBe(3);
     expect(r.moreCount).toBe(2);
+  });
+});
+
+describe('normalizeLink / linkLabel', () => {
+  test('normalizes bare domains', () => {
+    expect(normalizeLink('zapbook.space')).toBe('https://zapbook.space');
+    expect(normalizeLink('mailto:a@b.c')).toBe('mailto:a@b.c');
+  });
+  test('labels strip scheme and trailing slash', () => {
+    expect(linkLabel('https://zendial.geeksaxis.com/')).toBe('zendial.geeksaxis.com');
+    expect(linkLabel('https://github.com/a/b')).toBe('github.com/a/b');
+  });
+});
+
+describe('projectMeta', () => {
+  test('joins only the parts that exist', () => {
+    expect(projectMeta(project({ role: 'Lead', team: '3' }))).toBe('Role: Lead · Team: 3');
+    expect(projectMeta(project({ year: ' 2025 ' }))).toBe('Year: 2025');
+  });
+  test('empty when nothing is set', () => {
+    expect(projectMeta(project({ role: '  ' }))).toBe('');
   });
 });

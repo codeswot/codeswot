@@ -7,6 +7,8 @@ interface ModalProps {
   open: boolean;
   onClose: () => void;
   title: ReactNode;
+  /** Id of an element inside the body that names the dialog, in place of the header title. */
+  labelledBy?: string;
   closeLabel?: string;
   footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
@@ -19,6 +21,7 @@ export const Modal = ({
   open,
   onClose,
   title,
+  labelledBy,
   closeLabel = 'Close',
   footer,
   size = 'md',
@@ -43,7 +46,7 @@ export const Modal = ({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      aria-labelledby={titleId}
+      aria-labelledby={labelledBy ?? titleId}
       className={`modal ${SIZE_CLASS[size]}`}
     >
       {open && (
