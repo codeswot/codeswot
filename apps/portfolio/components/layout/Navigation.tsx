@@ -223,16 +223,18 @@ export const Navigation = ({ resume }: { resume: string }) => {
           <div className="flex items-center justify-between h-16">
             <Logo />
             <div className="hidden md:flex items-center space-x-8">
-              {NAV_SECTIONS.map((section, index) => (
-                <NavLink
-                  key={section.key}
-                  section={section}
-                  highlighted={highlighted === index}
-                  active={activeSection === section.section}
-                  onClick={closeMenu}
-                  className="transition-colors duration-200"
-                />
-              ))}
+              {NAV_SECTIONS.map((section, index) =>
+                section.section === 'home' ? null : (
+                  <NavLink
+                    key={section.key}
+                    section={section}
+                    highlighted={highlighted === index}
+                    active={activeSection === section.section}
+                    onClick={closeMenu}
+                    className="transition-colors duration-200"
+                  />
+                ),
+              )}
               <ResumePill
                 highlighted={highlighted === RESUME_INDEX}
                 onClick={() => openResume(resume)}
@@ -249,16 +251,18 @@ export const Navigation = ({ resume }: { resume: string }) => {
         >
           <div className="bg-navy-deep/95 backdrop-blur-lg border border-brand/30 rounded-xl shadow-2xl px-6 py-6 space-y-4">
             <div className="space-y-3">
-              {NAV_SECTIONS.map((section) => (
-                <NavLink
-                  key={section.key}
-                  section={section}
-                  highlighted={false}
-                  active={activeSection === section.section}
-                  onClick={closeMenu}
-                  className="block w-full text-left transition-colors duration-200 py-3 px-2 rounded-lg hover:bg-brand/10"
-                />
-              ))}
+              {NAV_SECTIONS.map((section) =>
+                section.section === 'home' ? null : (
+                  <NavLink
+                    key={section.key}
+                    section={section}
+                    highlighted={false}
+                    active={activeSection === section.section}
+                    onClick={closeMenu}
+                    className="block w-full text-left transition-colors duration-200 py-3 px-2 rounded-lg hover:bg-brand/10"
+                  />
+                ),
+              )}
             </div>
             <div className="pt-4 border-t border-brand/20">
               <ResumePill

@@ -13,10 +13,23 @@ const FALLBACK_QUOTE: Quote = {
 const TYPING_INTERVAL_MS = 50;
 const PAUSE_BETWEEN_QUOTES_MS = 1500;
 
-const useTypewriter = (text: string, onDone: () => void) => {
+const useReducedMotion = () => {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(query.matches);
+    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
+    query.addEventListener('change', onChange);
+    return () => query.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+};
+
+const useTypewriter = (text: string, onDone: () => void, instant: boolean) => {
   const [typed, setTyped] = useState('');
 
   useEffect(() => {
+    if (instant) return;
     let length = 0;
     let pause: ReturnType<typeof setTimeout> | undefined;
     setTyped('');
@@ -31,9 +44,9 @@ const useTypewriter = (text: string, onDone: () => void) => {
       clearInterval(typing);
       clearTimeout(pause);
     };
-  }, [text, onDone]);
+  }, [text, onDone, instant]);
 
-  return typed;
+  return instant ? text : typed;
 };
 
 const useRotatingQuote = (quotes: Quote[]) => {
@@ -47,6 +60,8 @@ const useRotatingQuote = (quotes: Quote[]) => {
   );
   return { quote: quotes[index] ?? FALLBACK_QUOTE, next };
 };
+
+const toDirectory = (title: string) => `${title.toLowerCase().trim().replace(/\s+/g, '-')}/`;
 
 const Prompt = ({ children }: { children: React.ReactNode }) => (
   <div className="text-ink-muted">
@@ -64,7 +79,8 @@ const Block = ({ children }: { children: React.ReactNode }) => (
 export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
   const { profile, quotes, experience, projects } = portfolio;
   const { quote, next } = useRotatingQuote(quotes);
-  const typed = useTypewriter(quote.quote, next);
+  const reducedMotion = useReducedMotion();
+  const typed = useTypewriter(quote.quote, next, reducedMotion);
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [value, setValue] = useState('');
   const { featured, moreCount } = heroWorkEntries(projects);
@@ -112,7 +128,14 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
           <Block>
             <Prompt>whois codeswot</Prompt>
             <h1 className="font-mono text-[clamp(26px,3.4vw,40px)] font-medium leading-tight tracking-[-0.02em] text-ink">
-              Hi <span aria-hidden="true">👋</span> I&apos;m Codeswot.
+              Hi{' '}
+              <span
+                aria-hidden="true"
+                className="inline-block align-[-0.05em] text-[0.8em] tracking-normal"
+              >
+                👋
+              </span>{' '}
+              I&apos;m Codeswot.
               {profile.headline && (
                 <>
                   <br />
@@ -132,7 +155,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                   href={project.featured ? `#case-${project.id}` : '#projects'}
                   className="text-brand hover:underline"
                 >
-                  {project.title}
+                  {toDirectory(project.title)}
                 </a>
               ))}
               <a href="#more-work" className="text-ink-muted hover:underline">
@@ -184,7 +207,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                 id="terminal-input"
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
-                placeholder="type help"
+                placeholder="type help and press Enter"
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
