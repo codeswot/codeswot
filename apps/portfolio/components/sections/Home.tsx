@@ -234,7 +234,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
                   key={command}
                   type="button"
                   onClick={() => run(command)}
-                  className="min-h-11 shrink-0 rounded-full border border-white/15 px-3.5 font-mono text-[13px] text-[#c3d0dd] hover:border-brand/50 [@media(pointer:fine)]:min-h-9"
+                  className="min-h-9 shrink-0 rounded-full border border-white/15 px-2.5 font-mono text-xs text-[#c3d0dd] hover:border-brand/50 [@media(pointer:fine)]:min-h-7"
                 >
                   {command}
                 </button>
