@@ -671,7 +671,7 @@ export const Chat = ({ avatar }: { avatar: string }) => {
             type="button"
             onClick={close}
             aria-label="Close chat"
-            className="chat-fab-close absolute -bottom-16 right-2 hidden h-14 w-14 items-center justify-center rounded-full bg-brand text-navy shadow-lg transition-colors duration-200 hover:bg-brand/90 md:flex"
+            className="chat-fab-close absolute -bottom-16 right-2 hidden h-14 w-14 items-center justify-center rounded-full bg-brand text-navy shadow-lg ring-offset-2 ring-offset-navy-deep transition-shadow duration-200 hover:ring-2 hover:ring-brand/60 hover:shadow-[0_0_12px_rgba(100,255,218,0.15)] md:flex"
           >
             <X size={22} aria-hidden="true" />
           </button>
@@ -680,7 +680,7 @@ export const Chat = ({ avatar }: { avatar: string }) => {
       {!open && <FloatingCallPrompt call={call} avatar={avatar} onOpenChat={openChatDialog} />}
       <Button
         onClick={openChatDialog}
-        className={`fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-brand text-navy hover:bg-brand/90 shadow-lg hover:shadow-[0_0_24px_rgba(100,255,218,0.4)] hover:-translate-y-0.5 active:scale-95 transition-[transform,background-color,box-shadow,opacity] duration-200 ${
+        className={`fixed bottom-4 right-4 z-50 w-14 h-14 rounded-full bg-brand hover:bg-brand text-navy shadow-lg ring-offset-2 ring-offset-navy-deep hover:ring-2 hover:ring-brand/60 hover:shadow-[0_0_12px_rgba(100,255,218,0.15)] transition-[box-shadow,opacity] duration-200 ${
           open ? 'opacity-0 pointer-events-none' : ''
         }`}
         aria-label="Open chat"
