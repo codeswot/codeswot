@@ -138,12 +138,32 @@ export const About = ({ profile, mentors }: { profile: Profile; mentors: Mentor[
             className="reveal m-0 flex flex-col items-center lg:items-end"
             style={{ animationDelay: '120ms' }}
           >
-            <img
-              src={profile.profilePhoto}
-              alt="Mubarak Ibrahim, portrait"
-              className="aspect-square w-72 rounded-2xl object-cover"
-            />
-            <figcaption className="mt-3 w-72 font-mono text-xs text-ink-muted">
+            {/* Artwork behind the photo: the original's rotated frame, plus a dot grid and
+                {C}-style corner brackets. Decorative only. */}
+            <div className="group relative w-80">
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-11 -right-11 h-52 w-52 rounded-2xl [background-image:radial-gradient(rgba(100,255,218,0.45)_1.2px,transparent_1.8px)] [background-size:14px_14px] [mask-image:linear-gradient(135deg,transparent_15%,#000_60%)]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rotate-6 rounded-2xl border border-brand/35 transition-transform duration-500 ease-out group-hover:rotate-3 motion-reduce:transition-none"
+              />
+              <img
+                src={profile.profilePhoto}
+                alt="Mubarak Ibrahim, portrait"
+                className="relative aspect-square w-80 rounded-2xl object-cover"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -left-4 -top-4 h-8 w-8 rounded-tl-lg border-l-2 border-t-2 border-brand"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-4 -right-4 h-8 w-8 rounded-br-lg border-b-2 border-r-2 border-brand"
+              />
+            </div>
+            <figcaption className="mt-7 w-80 font-mono text-xs text-ink-muted">
               mubarak.jpg{profile.location ? ` · ${profile.location}` : ''}
             </figcaption>
           </figure>
