@@ -96,7 +96,7 @@ const useActiveSection = () => {
 const Kbd = ({ children }: { children: string }) => (
   <kbd
     aria-hidden="true"
-    className="ml-1.5 hidden rounded border border-white/15 px-1 font-mono text-[10px] text-ink-muted group-hover:inline group-focus-visible:inline"
+    className="ml-1.5 hidden rounded border border-white/15 px-1 font-mono text-xs text-ink-muted group-hover:inline group-focus-visible:inline"
   >
     {children}
   </kbd>
@@ -145,8 +145,8 @@ const ResumePill = ({
     type="button"
     onClick={onClick}
     title="Resume (press R)"
-    aria-label="Open resume (keyboard shortcut R)"
-    className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 font-sans text-sm font-medium text-brand transition-colors hover:bg-brand/15 ${highlighted ? 'ring-2 ring-brand/50 bg-brand/20' : ''} ${className}`}
+    aria-label="Open resume in a new tab (keyboard shortcut R)"
+    className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand/40 px-4 font-sans text-sm font-medium text-brand transition-colors hover:bg-brand/15 ${highlighted ? 'ring-2 ring-brand/50 bg-brand/20' : 'bg-brand/10'} ${className}`}
   >
     <Download size={16} strokeWidth={2} aria-hidden="true" />
     Resume
