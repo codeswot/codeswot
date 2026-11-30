@@ -93,15 +93,6 @@ const useActiveSection = () => {
   return active;
 };
 
-const Kbd = ({ children }: { children: string }) => (
-  <kbd
-    aria-hidden="true"
-    className="ml-1.5 hidden rounded border border-white/15 px-1 font-mono text-xs text-ink-muted group-hover:inline group-focus-visible:inline"
-  >
-    {children}
-  </kbd>
-);
-
 const NavLink = ({
   section,
   highlighted,
@@ -128,7 +119,6 @@ const NavLink = ({
     >
       {section.label.toLowerCase()}
     </span>
-    <Kbd>{`[${section.key}]`}</Kbd>
   </a>
 );
 
@@ -162,7 +152,10 @@ const Logo = () => (
     <span className="font-bold">{'{'}</span>
     <span className="font-extrabold">C</span>
     <span className="font-bold">{'}'}</span>
-    <span className="text-ink font-semibold">odeswot</span>
+    {/* Collapses to just {C} on tablet widths so the logo doesn't crowd the nav links */}
+    <span className="inline-block max-w-[7ch] overflow-hidden whitespace-nowrap font-semibold text-ink opacity-100 transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none md:max-lg:max-w-0 md:max-lg:opacity-0">
+      odeswot
+    </span>
   </a>
 );
 
