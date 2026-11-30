@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
 import type { Project } from '@/lib/portfolio';
 import {
   PAGE_SIZE,
+  defaultFilterMode,
   filterOptions,
   matchesFilter,
   paginate,
@@ -25,11 +26,16 @@ export const MoreWork = ({
   onOpen: (project: Project) => void;
   spaced?: boolean;
 }) => {
-  const [mode, setMode] = useState<FilterMode>('industry');
+  const [mode, setMode] = useState<FilterMode>(() => defaultFilterMode(projects));
+  const moreRef = useRef<HTMLButtonElement>(null);
+  const lessRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const [filter, setFilter] = useState('All');
   const [shown, setShown] = useState(PAGE_SIZE);
 
   if (projects.length === 0) return null;
+
+  const showModeSwitch = filterOptions(projects, 'industry').length > 1;
 
   const options = filterOptions(projects, mode);
   const filtered = projects.filter((p) => matchesFilter(p, mode, filter));
@@ -47,6 +53,20 @@ export const MoreWork = ({
     setFilter(next);
     setShown(PAGE_SIZE);
   };
+  // After paging, the clicked button may disappear; keep focus on something that stays.
+  const refocus = (other: RefObject<HTMLElement | null>, self: RefObject<HTMLElement | null>) =>
+    requestAnimationFrame(() => {
+      if (self.current?.isConnected) return;
+      (other.current ?? listRef.current)?.focus();
+    });
+  const showMore = () => {
+    setShown((s) => s + PAGE_SIZE);
+    refocus(lessRef, moreRef);
+  };
+  const showLess = () => {
+    setShown(PAGE_SIZE);
+    refocus(moreRef, lessRef);
+  };
 
   return (
     <div
@@ -61,28 +81,30 @@ export const MoreWork = ({
           </p>
         </div>
         <div className="flex max-w-[760px] flex-col items-start gap-3 sm:items-end">
-          <div
-            role="group"
-            aria-label="Filter by"
-            className="inline-flex rounded-full border border-white/[0.08] bg-navy p-[3px]"
-          >
-            {MODES.map((m) => {
-              const on = mode === m.key;
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => pickMode(m.key)}
-                  className={`min-h-[34px] rounded-full px-3.5 font-mono text-xs transition-colors ${
-                    on ? 'bg-brand/[0.14] text-brand' : 'text-ink-body hover:text-ink'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
+          {showModeSwitch && (
+            <div
+              role="group"
+              aria-label="Filter by"
+              className="inline-flex rounded-full border border-white/[0.08] bg-navy p-[3px]"
+            >
+              {MODES.map((m) => {
+                const on = mode === m.key;
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => pickMode(m.key)}
+                    className={`min-h-[34px] rounded-full px-3.5 font-mono text-xs transition-colors ${
+                      on ? 'bg-brand/[0.14] text-brand' : 'text-ink-body hover:text-ink'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <div
             role="group"
             aria-label={
@@ -112,7 +134,12 @@ export const MoreWork = ({
         </div>
       </div>
 
-      <ul className="border-t border-white/[0.08]">
+      <ul
+        ref={listRef}
+        tabIndex={-1}
+        aria-label="More work"
+        className="border-t border-white/[0.08] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+      >
         {visible.map((project) => {
           const stack = stackLabel(project);
           return (
@@ -126,7 +153,7 @@ export const MoreWork = ({
                 <span className="inline-block text-xl font-semibold tracking-[-0.02em] text-ink transition-transform duration-200 group-hover:translate-x-1">
                   {project.title}
                 </span>
-                <span className="text-[15px] leading-[1.6] text-ink-body">
+                <span className="line-clamp-3 text-[15px] leading-[1.6] text-ink-body">
                   {project.description}
                 </span>
                 <span className="flex flex-col gap-1 font-mono text-[13px] text-ink-muted">
@@ -156,7 +183,8 @@ export const MoreWork = ({
           {canShowMore && (
             <button
               type="button"
-              onClick={() => setShown((s) => s + PAGE_SIZE)}
+              ref={moreRef}
+              onClick={showMore}
               className="min-h-12 rounded-full border border-brand/45 px-6 font-mono text-sm text-brand transition-colors hover:bg-brand/10"
             >
               Show more ({remaining})
@@ -165,7 +193,8 @@ export const MoreWork = ({
           {canShowLess && (
             <button
               type="button"
-              onClick={() => setShown(PAGE_SIZE)}
+              ref={lessRef}
+              onClick={showLess}
               className="min-h-12 rounded-full border border-white/[0.14] px-6 font-mono text-sm text-[#c3d0dd] transition-colors hover:border-brand/45"
             >
               Show less

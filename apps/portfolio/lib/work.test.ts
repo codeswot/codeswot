@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { Project } from './portfolio';
 import {
+  defaultFilterMode,
   filterOptions,
   heroWorkEntries,
   linkLabel,
@@ -164,5 +165,15 @@ describe('projectMeta', () => {
   });
   test('empty when nothing is set', () => {
     expect(projectMeta(project({ role: '  ' }))).toBe('');
+  });
+});
+
+describe('defaultFilterMode', () => {
+  test('industry when any project has industries', () => {
+    expect(defaultFilterMode([project(), project({ industries: ['Fintech'] })])).toBe('industry');
+  });
+  test('stack when no project has industries', () => {
+    expect(defaultFilterMode([project(), project({ technologies: techs('Go') })])).toBe('stack');
+    expect(defaultFilterMode([])).toBe('stack');
   });
 });

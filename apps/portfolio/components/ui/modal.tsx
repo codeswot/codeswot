@@ -57,10 +57,10 @@ export const Modal = ({
             </div>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-brand hover:bg-white/10 transition-colors duration-200 h-8 w-8 flex items-center justify-center rounded-lg flex-shrink-0"
+              className="text-gray-400 hover:text-brand hover:bg-white/10 transition-colors duration-200 h-11 w-11 flex items-center justify-center rounded-full flex-shrink-0"
               aria-label={closeLabel}
             >
-              <X size={16} />
+              <X size={18} />
             </button>
           </div>
           <div className="flex-1 overflow-y-auto">{children}</div>

@@ -29,6 +29,10 @@ export function filterOptions(
   return [{ label: 'All', count: projects.length }, ...options];
 }
 
+export function defaultFilterMode(projects: Project[]): FilterMode {
+  return filterOptions(projects, 'industry').length > 1 ? 'industry' : 'stack';
+}
+
 export function matchesFilter(project: Project, mode: FilterMode, filter: string): boolean {
   return filter === 'All' || valuesFor(project, mode).includes(filter);
 }

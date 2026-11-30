@@ -53,7 +53,7 @@ export const CaseStudy = ({
   const meta = projectMeta(project);
   const stack = stackLabel(project, 99);
   const pitch = project.pitch?.trim() ? project.pitch : project.description;
-  const kicker = `${pad(index + 1)} / ${pad(total)}${project.kicker ? ` · ${project.kicker}` : ''}`;
+  const kicker = `${pad(index + 1)} / ${pad(total)}${project.kicker?.trim() ? ` · ${project.kicker.trim()}` : ''}`;
   const hasDiagram = Boolean(project.diagram && DIAGRAMS[project.diagram]);
   const titleId = `case-${project.id}-title`;
 

@@ -43,7 +43,7 @@ const MentorLinks = ({ mentor, iconSize }: { mentor: Mentor; iconSize: number })
 );
 
 const MentorCard = ({ mentor, onOpen }: { mentor: Mentor; onOpen: () => void }) => (
-  <Card className="group relative flex flex-col rounded-2xl border border-white/8 bg-navy text-ink shadow-none overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand/50">
+  <Card className="group relative flex flex-col rounded-2xl border border-white/[0.08] bg-navy text-ink shadow-none overflow-hidden transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand/40 focus-within:ring-2 focus-within:ring-brand/50">
     <CardContent className="flex flex-1 flex-col p-5">
       <div className="flex items-start space-x-3 mb-3">
         <img
@@ -120,7 +120,7 @@ export const About = ({ profile, mentors }: { profile: Profile; mentors: Mentor[
 
             {profile.favoriteTools.length > 0 && (
               <div
-                className="reveal rounded-2xl bg-navy border border-white/8 px-6 py-5 font-mono text-sm"
+                className="reveal rounded-2xl bg-navy border border-white/[0.08] px-6 py-5 font-mono text-sm"
                 style={{ animationDelay: '120ms' }}
               >
                 <p className="mb-3 text-ink-muted">

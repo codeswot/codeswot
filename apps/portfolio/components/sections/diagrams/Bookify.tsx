@@ -6,12 +6,13 @@ export const bookifyAriaLabel =
 export const Bookify = () => (
   <div className="flex flex-wrap items-stretch gap-y-4">
     <Zone label="branch · works offline" className="flex-[1_1_400px]">
-      <div className="flex items-center">
-        <Node title="Flutter POS" sub="SQLite" className="flex-1" />
-        <HArrow label="mDNS" both className="basis-[60px]" />
-        <Node title="Flutter POS" sub="SQLite" className="flex-1" />
-        <HArrow label="mDNS" both className="basis-[60px]" />
-        <Node title="Flutter POS" sub="SQLite" className="flex-1" />
+      {/* Below sm the mDNS arrows drop out and the nodes sit in a 3-column grid. */}
+      <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-0">
+        <Node title="Flutter POS" sub="SQLite" className="sm:flex-1" />
+        <HArrow label="mDNS" both className="hidden basis-[60px] sm:flex" />
+        <Node title="Flutter POS" sub="SQLite" className="sm:flex-1" />
+        <HArrow label="mDNS" both className="hidden basis-[60px] sm:flex" />
+        <Node title="Flutter POS" sub="SQLite" className="sm:flex-1" />
       </div>
       <p className="mx-0.5 mt-3.5 font-sans text-xs leading-[1.45] text-ink-body">
         Devices on the same network find each other and keep syncing as a mesh, even with the
