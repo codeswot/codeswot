@@ -9,33 +9,35 @@ export const socialLinks = (profile: Profile) => [
 
 export const FloatingLinks = ({ profile }: { profile: Profile }) => (
   <>
-    <div className="fixed left-6 bottom-0 z-20 hidden lg:flex flex-col items-center space-y-4">
-      {socialLinks(profile).map(({ label, href, Icon }) => (
-        <a
-          key={label}
-          href={href}
-          target="_blank"
-          rel="me noopener noreferrer"
-          className="p-2 text-gray-400 hover:text-brand hover:-translate-y-0.5 transition-[color,transform] duration-200"
-          aria-label={`${label} Profile`}
-        >
-          <Icon size={20} />
-        </a>
-      ))}
-      <div className="w-px h-24 bg-gray-600/70" aria-hidden="true" />
+    <div className="fixed bottom-0 left-6 z-20 hidden flex-col items-center gap-4 min-[1280px]:flex">
+      <ul className="flex flex-col items-center gap-4">
+        {socialLinks(profile).map(({ label, href, Icon }) => (
+          <li key={label}>
+            <a
+              href={href}
+              target="_blank"
+              rel="me noopener noreferrer"
+              className="block p-2 text-[#a3b2c3] transition-[color,transform] duration-200 hover:-translate-y-0.5 hover:text-brand"
+              aria-label={`${label} Profile (opens in new tab)`}
+            >
+              <Icon size={20} aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <div className="h-24 w-px bg-[#8597ab]/50" aria-hidden="true" />
     </div>
 
-    <div className="fixed right-[-5rem] top-32 z-20 hidden lg:flex justify-center items-center">
-      <div className="rotate-90 origin-center">
-        <a
-          href={`mailto:${profile.email}`}
-          className="inline-block font-mono text-gray-400 text-xs tracking-widest whitespace-nowrap hover:text-brand hover:-translate-x-0.5 transition-[color,transform] duration-200"
-          aria-label={`Send email to ${profile.email}`}
-        >
-          {profile.email}
-        </a>
-      </div>
-      <div className="w-px h-24 bg-gray-600/70 ml-6 rotate-90 origin-center" aria-hidden="true" />
+    <div className="fixed right-6 top-32 z-20 hidden flex-col items-center gap-6 min-[1280px]:flex">
+      <a
+        href={`mailto:${profile.email}`}
+        style={{ writingMode: 'vertical-rl' }}
+        className="whitespace-nowrap font-mono text-xs tracking-widest text-[#a3b2c3] transition-colors duration-200 hover:text-brand"
+        aria-label={`Send email to ${profile.email}`}
+      >
+        {profile.email}
+      </a>
+      <div className="h-24 w-px bg-[#8597ab]/50" aria-hidden="true" />
     </div>
   </>
 );

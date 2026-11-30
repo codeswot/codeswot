@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Download, Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   NAV_SECTIONS,
@@ -71,28 +71,86 @@ const useShortcutFeedback = () => {
   return { highlighted, announcement, onNavigate };
 };
 
+const useActiveSection = () => {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const elements = NAV_SECTIONS.map(({ section }) => document.getElementById(section)).filter(
+      (element): element is HTMLElement => element !== null,
+    );
+    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting);
+        if (visible.length > 0) setActive(visible[visible.length - 1].target.id);
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+
+  return active;
+};
+
+const Kbd = ({ children }: { children: string }) => (
+  <kbd
+    aria-hidden="true"
+    className="ml-1.5 hidden rounded border border-white/15 px-1 font-mono text-[10px] text-ink-muted group-hover:inline group-focus-visible:inline"
+  >
+    {children}
+  </kbd>
+);
+
 const NavLink = ({
   section,
   highlighted,
+  active,
   onClick,
   className,
 }: {
   section: NavSection;
   highlighted: boolean;
+  active: boolean;
   onClick: () => void;
   className: string;
 }) => (
   <a
     href={`#${section.section}`}
     onClick={onClick}
-    className={`group ${className} ${highlighted ? 'bg-brand/20 px-3 py-2 rounded-lg ring-2 ring-brand/50' : ''}`}
+    className={`group font-mono text-[13px] ${className} ${highlighted ? 'bg-brand/20 px-3 py-2 rounded-lg ring-2 ring-brand/50' : ''}`}
     aria-label={`Navigate to ${section.label} section (Press ${section.key})`}
+    aria-current={active ? 'true' : undefined}
   >
     <span className="text-brand">{sectionNumber(section)}.</span>
-    <span className="text-white group-hover:text-brand transition-colors duration-300">
-      {section.label}
+    <span
+      className={`ml-1 transition-colors duration-200 group-hover:text-ink ${active ? 'text-ink' : 'text-ink-body'}`}
+    >
+      {section.label.toLowerCase()}
     </span>
+    <Kbd>{`[${section.key}]`}</Kbd>
   </a>
+);
+
+const ResumePill = ({
+  highlighted,
+  onClick,
+  className = '',
+}: {
+  highlighted: boolean;
+  onClick: () => void;
+  className?: string;
+}) => (
+  <button
+    type="button"
+    onClick={onClick}
+    title="Resume (press R)"
+    aria-label="Open resume (keyboard shortcut R)"
+    className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-4 font-sans text-sm font-medium text-brand transition-colors hover:bg-brand/15 ${highlighted ? 'ring-2 ring-brand/50 bg-brand/20' : ''} ${className}`}
+  >
+    <Download size={16} strokeWidth={2} aria-hidden="true" />
+    Resume
+  </button>
 );
 
 const Logo = () => (
@@ -104,7 +162,7 @@ const Logo = () => (
     <span className="font-bold">{'{'}</span>
     <span className="font-extrabold">C</span>
     <span className="font-bold">{'}'}</span>
-    <span className="text-gray-100 font-semibold">odeswot</span>
+    <span className="text-ink font-semibold">odeswot</span>
   </a>
 );
 
@@ -133,6 +191,7 @@ const MenuToggle = ({ open, onToggle }: { open: boolean; onToggle: () => void })
 export const Navigation = ({ resume }: { resume: string }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { highlighted, announcement, onNavigate } = useShortcutFeedback();
+  const activeSection = useActiveSection();
   useKeyboardShortcuts(resume, onNavigate);
   const closeMenu = () => setMenuOpen(false);
 
@@ -169,18 +228,15 @@ export const Navigation = ({ resume }: { resume: string }) => {
                   key={section.key}
                   section={section}
                   highlighted={highlighted === index}
+                  active={activeSection === section.section}
                   onClick={closeMenu}
-                  className="transition-colors duration-200 text-sm"
+                  className="transition-colors duration-200"
                 />
               ))}
-              <Button
-                variant="brand"
+              <ResumePill
+                highlighted={highlighted === RESUME_INDEX}
                 onClick={() => openResume(resume)}
-                className={`px-4 py-1 text-sm h-8 ${highlighted === RESUME_INDEX ? 'ring-2 ring-brand/50 bg-brand/20' : ''}`}
-                aria-label={`View Resume (Press ${RESUME_KEY.toUpperCase()})`}
-              >
-                Resume
-              </Button>
+              />
             </div>
             <MenuToggle open={menuOpen} onToggle={() => setMenuOpen((open) => !open)} />
           </div>
@@ -198,20 +254,18 @@ export const Navigation = ({ resume }: { resume: string }) => {
                   key={section.key}
                   section={section}
                   highlighted={false}
+                  active={activeSection === section.section}
                   onClick={closeMenu}
                   className="block w-full text-left transition-colors duration-200 py-3 px-2 rounded-lg hover:bg-brand/10"
                 />
               ))}
             </div>
             <div className="pt-4 border-t border-brand/20">
-              <Button
-                variant="brand"
+              <ResumePill
+                highlighted={false}
                 onClick={() => openResume(resume)}
-                className="w-full py-3"
-                aria-label="View Resume"
-              >
-                Resume
-              </Button>
+                className="w-full"
+              />
             </div>
           </div>
         </div>
