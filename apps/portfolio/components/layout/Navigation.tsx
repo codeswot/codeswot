@@ -139,8 +139,9 @@ export const Navigation = ({ resume }: { resume: string }) => {
   return (
     <>
       <p className="sr-only">
-        Use keyboard shortcuts to navigate: Press 0 for Home, 1 for About, 2 for Experience, 3 for
-        Projects, 4 for Contact, or {RESUME_KEY} for Resume
+        Use keyboard shortcuts to navigate:{' '}
+        {NAV_SECTIONS.map((section) => `Press ${section.key} for ${section.label}`).join(', ')}, or
+        press {RESUME_KEY.toUpperCase()} for Resume
       </p>
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
@@ -176,7 +177,7 @@ export const Navigation = ({ resume }: { resume: string }) => {
                 variant="brand"
                 onClick={() => openResume(resume)}
                 className={`px-4 py-1 text-sm h-8 ${highlighted === RESUME_INDEX ? 'ring-2 ring-brand/50 bg-brand/20' : ''}`}
-                aria-label={`View Resume (Press ${RESUME_KEY})`}
+                aria-label={`View Resume (Press ${RESUME_KEY.toUpperCase()})`}
               >
                 Resume
               </Button>

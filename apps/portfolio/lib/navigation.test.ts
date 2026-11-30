@@ -13,11 +13,14 @@ const press = (key: string, overrides = {}) =>
 describe('shortcutTarget', () => {
   test('maps digit keys to their sections', () => {
     expect(press('0')).toEqual(NAV_SECTIONS[0]);
-    expect(press('3')).toMatchObject({ section: 'projects' });
+    expect(press('2')).toMatchObject({ section: 'projects' });
+    expect(press('3')).toMatchObject({ section: 'experience' });
   });
 
-  test('maps 5 to the resume', () => {
-    expect(press('5')).toBe('resume');
+  test('maps R to the resume in either case', () => {
+    expect(press('R')).toBe('resume');
+    expect(press('r')).toBe('resume');
+    expect(press('5')).toBeUndefined();
   });
 
   test('ignores keys without a shortcut', () => {

@@ -45,3 +45,23 @@ export const descriptionPoints = (description: string): string[] =>
         .trim(),
     )
     .filter((line) => line.length > 0);
+
+export interface FigureSegment {
+  text: string;
+  strong: boolean;
+}
+
+const FIGURE =
+  /(?<![\w.])~?\d(?:[\d.,]*\d)?(?:[–-]\d(?:[\d.,]*\d)?)?[%+Mk]*(?:\s+(?:engineers|users|platforms|coverage)\b)?/g;
+
+export const highlightFigures = (text: string): FigureSegment[] => {
+  const segments: FigureSegment[] = [];
+  let last = 0;
+  for (const match of text.matchAll(FIGURE)) {
+    if (match.index > last) segments.push({ text: text.slice(last, match.index), strong: false });
+    segments.push({ text: match[0], strong: true });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) segments.push({ text: text.slice(last), strong: false });
+  return segments;
+};

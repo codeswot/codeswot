@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { descriptionPoints, formatDuration, formatPeriod } from './experience';
+import { descriptionPoints, formatDuration, formatPeriod, highlightFigures } from './experience';
 
 const date = (iso: string) => new Date(iso);
 
@@ -75,5 +75,48 @@ describe('descriptionPoints', () => {
 
   test('returns an empty list for empty input', () => {
     expect(descriptionPoints('   \n  ')).toEqual([]);
+  });
+});
+
+describe('highlightFigures', () => {
+  test('marks a range with its noun', () => {
+    expect(highlightFigures('Lead 10-12 engineers shipping products')).toEqual([
+      { text: 'Lead ', strong: false },
+      { text: '10-12 engineers', strong: true },
+      { text: ' shipping products', strong: false },
+    ]);
+  });
+
+  test('treats an en dash range as one figure', () => {
+    const text = 'Lead a team of 10–12 developers delivering';
+    const segments = highlightFigures(text);
+    expect(segments.filter((s) => s.strong).map((s) => s.text)).toEqual(['10–12']);
+    expect(segments.map((s) => s.text).join('')).toBe(text);
+  });
+
+  test('marks users with a 1M+ figure', () => {
+    expect(highlightFigures('serving 1M+ users across').find((s) => s.strong)?.text).toBe(
+      '1M+ users',
+    );
+  });
+
+  test('marks ~80% without the following word', () => {
+    expect(highlightFigures('with ~80% test coverage').find((s) => s.strong)?.text).toBe('~80%');
+  });
+
+  test('absorbs coverage directly after the figure', () => {
+    expect(highlightFigures('roughly 80% coverage').find((s) => s.strong)?.text).toBe(
+      '80% coverage',
+    );
+  });
+
+  test('returns one plain segment when there are no digits', () => {
+    expect(highlightFigures('no figures here')).toEqual([
+      { text: 'no figures here', strong: false },
+    ]);
+  });
+
+  test('returns nothing for empty text', () => {
+    expect(highlightFigures('')).toEqual([]);
   });
 });
