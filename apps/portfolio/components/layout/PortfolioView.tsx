@@ -44,16 +44,16 @@ export const PortfolioView = ({
   return (
     <div className="min-h-screen relative">
       <RevealObserver />
-      <FloatingLinks profile={profile} />
       <Navigation resume={profile.resume} />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Home portfolio={portfolio} />
         <About profile={profile} mentors={mentors} />
-        <Experience experience={experience} renderedAt={renderedAt} />
         <Projects projects={projects} />
+        <Experience experience={experience} renderedAt={renderedAt} />
         <Contact profile={profile} />
       </main>
       <Footer profile={profile} year={new Date(renderedAt).getUTCFullYear()} />
+      <FloatingLinks profile={profile} />
       <Chat avatar={profile.profilePhoto} />
     </div>
   );

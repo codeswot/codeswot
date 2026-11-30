@@ -255,3 +255,11 @@ export const buildPortfolio = (stored: StoredPortfolio, fileUrl: FileUrl): Portf
   experience: stored.experience.map(toExperience),
   projects: stored.projects.map((project) => toProject(project, fileUrl)),
 });
+
+export const emptyPortfolio = (): Portfolio => ({
+  profile: DEFAULT_PROFILE,
+  quotes: [],
+  mentors: [],
+  experience: [],
+  projects: [],
+});

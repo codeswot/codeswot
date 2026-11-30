@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   buildPortfolio,
   DEFAULT_PROFILE,
+  emptyPortfolio,
   toExperience,
   toMentor,
   toProfile,
@@ -194,5 +195,17 @@ describe('buildPortfolio', () => {
     );
     expect(portfolio.profile).toEqual(DEFAULT_PROFILE);
     expect(portfolio.quotes).toEqual([{ id: 'quote1', quote: 'Ship it', author: 'Me' }]);
+  });
+});
+
+describe('emptyPortfolio', () => {
+  test('returns the default profile and empty lists', () => {
+    expect(emptyPortfolio()).toEqual({
+      profile: DEFAULT_PROFILE,
+      quotes: [],
+      mentors: [],
+      experience: [],
+      projects: [],
+    });
   });
 });
