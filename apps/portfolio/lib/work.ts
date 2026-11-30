@@ -1,0 +1,66 @@
+import type { Project } from './portfolio';
+
+export type FilterMode = 'industry' | 'stack';
+
+export const PAGE_SIZE = 4;
+
+export function splitProjects(projects: Project[]): { featured: Project[]; more: Project[] } {
+  return {
+    featured: projects.filter((p) => p.featured),
+    more: projects.filter((p) => !p.featured),
+  };
+}
+
+const valuesFor = (project: Project, mode: FilterMode): string[] =>
+  mode === 'industry' ? project.industries : project.technologies.map((t) => t.name);
+
+export function filterOptions(
+  projects: Project[],
+  mode: FilterMode,
+): { label: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const project of projects) {
+    for (const label of new Set(valuesFor(project, mode))) {
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+  }
+  const options = [...counts].map(([label, count]) => ({ label, count }));
+  options.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  return [{ label: 'All', count: projects.length }, ...options];
+}
+
+export function matchesFilter(project: Project, mode: FilterMode, filter: string): boolean {
+  return filter === 'All' || valuesFor(project, mode).includes(filter);
+}
+
+export function paginate<T>(
+  items: T[],
+  shown: number,
+): { visible: T[]; remaining: number; canShowMore: boolean; canShowLess: boolean } {
+  const visible = items.slice(0, shown);
+  const remaining = items.length - visible.length;
+  return {
+    visible,
+    remaining,
+    canShowMore: remaining > 0,
+    canShowLess: remaining === 0 && shown > PAGE_SIZE,
+  };
+}
+
+export function stackLabel(project: Project, max = 3): string {
+  const names = project.technologies.map((t) => t.name);
+  const label = names.slice(0, max).join(' · ');
+  return names.length > max ? `${label} +${names.length - max}` : label;
+}
+
+export function projectHref(project: Project): string | undefined {
+  const link = project.links[0];
+  if (!link) return undefined;
+  return /^[a-z][a-z0-9+.-]*:/i.test(link) ? link : `https://${link}`;
+}
+
+export function heroWorkEntries(projects: Project[]): { featured: Project[]; moreCount: number } {
+  const featured = projects.filter((p) => p.featured);
+  const shown = (featured.length > 0 ? featured : projects).slice(0, 3);
+  return { featured: shown, moreCount: projects.length - shown.length };
+}

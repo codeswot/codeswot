@@ -1,0 +1,147 @@
+import { describe, expect, test } from 'bun:test';
+import type { Project } from './portfolio';
+import {
+  filterOptions,
+  heroWorkEntries,
+  matchesFilter,
+  paginate,
+  projectHref,
+  splitProjects,
+  stackLabel,
+} from './work';
+
+let n = 0;
+const project = (overrides: Partial<Project> = {}): Project => ({
+  id: `p${++n}`,
+  title: 'T',
+  description: '',
+  technologies: [],
+  links: [],
+  featured: false,
+  industries: [],
+  ...overrides,
+});
+const techs = (...names: string[]) => names.map((name) => ({ id: name, name }));
+
+describe('splitProjects', () => {
+  test('keeps order and partitions on featured', () => {
+    const a = project({ featured: true });
+    const b = project();
+    const c = project({ featured: true });
+    const d = project();
+    const { featured, more } = splitProjects([a, b, c, d]);
+    expect(featured).toEqual([a, c]);
+    expect(more).toEqual([b, d]);
+  });
+});
+
+describe('filterOptions', () => {
+  test('industry', () => {
+    const ps = [
+      project({ industries: ['Wallets', 'Crypto'] }),
+      project({ industries: ['Wallets'] }),
+      project({ industries: ['E-commerce'] }),
+    ];
+    expect(filterOptions(ps, 'industry')).toEqual([
+      { label: 'All', count: 3 },
+      { label: 'Wallets', count: 2 },
+      { label: 'Crypto', count: 1 },
+      { label: 'E-commerce', count: 1 },
+    ]);
+  });
+  test('stack', () => {
+    const ps = [
+      project({ technologies: techs('Go', 'React') }),
+      project({ technologies: techs('Go') }),
+      project({ technologies: techs('Dart') }),
+    ];
+    expect(filterOptions(ps, 'stack')).toEqual([
+      { label: 'All', count: 3 },
+      { label: 'Go', count: 2 },
+      { label: 'Dart', count: 1 },
+      { label: 'React', count: 1 },
+    ]);
+  });
+});
+
+describe('matchesFilter', () => {
+  const p = project({ industries: ['Wallets'], technologies: techs('Go') });
+  test('All always matches', () => {
+    expect(matchesFilter(p, 'industry', 'All')).toBe(true);
+  });
+  test('industry membership', () => {
+    expect(matchesFilter(p, 'industry', 'Wallets')).toBe(true);
+    expect(matchesFilter(p, 'industry', 'Crypto')).toBe(false);
+  });
+  test('stack membership', () => {
+    expect(matchesFilter(p, 'stack', 'Go')).toBe(true);
+    expect(matchesFilter(p, 'stack', 'Dart')).toBe(false);
+  });
+});
+
+describe('paginate', () => {
+  const nine = Array.from({ length: 9 }, (_, i) => i);
+  test('first page', () => {
+    const r = paginate(nine, 4);
+    expect(r.visible.length).toBe(4);
+    expect(r.remaining).toBe(5);
+    expect(r.canShowMore).toBe(true);
+    expect(r.canShowLess).toBe(false);
+  });
+  test('all shown', () => {
+    const r = paginate(nine, 12);
+    expect(r.visible.length).toBe(9);
+    expect(r.remaining).toBe(0);
+    expect(r.canShowMore).toBe(false);
+    expect(r.canShowLess).toBe(true);
+  });
+  test('fewer than a page', () => {
+    const r = paginate([1, 2, 3], 4);
+    expect(r.canShowMore).toBe(false);
+    expect(r.canShowLess).toBe(false);
+  });
+});
+
+describe('stackLabel', () => {
+  test('truncates with +N', () => {
+    expect(stackLabel(project({ technologies: techs('A', 'B', 'C', 'D', 'E') }))).toBe(
+      'A · B · C +2',
+    );
+  });
+  test('no overflow and empty', () => {
+    expect(stackLabel(project({ technologies: techs('A', 'B') }))).toBe('A · B');
+    expect(stackLabel(project())).toBe('');
+  });
+});
+
+describe('projectHref', () => {
+  test('adds https when no scheme', () => {
+    expect(projectHref(project({ links: ['vappconsulting.com'] }))).toBe(
+      'https://vappconsulting.com',
+    );
+  });
+  test('keeps existing scheme', () => {
+    expect(projectHref(project({ links: ['http://x.dev'] }))).toBe('http://x.dev');
+  });
+  test('undefined without links', () => {
+    expect(projectHref(project({ links: [] }))).toBeUndefined();
+  });
+});
+
+describe('heroWorkEntries', () => {
+  test('falls back to first 3 when none featured', () => {
+    const ps = Array.from({ length: 5 }, () => project());
+    const r = heroWorkEntries(ps);
+    expect(r.featured).toEqual(ps.slice(0, 3));
+    expect(r.moreCount).toBe(2);
+  });
+  test('caps featured at 3', () => {
+    const ps = [
+      ...Array.from({ length: 4 }, () => project({ featured: true })),
+      project(),
+    ];
+    const r = heroWorkEntries(ps);
+    expect(r.featured.length).toBe(3);
+    expect(r.moreCount).toBe(2);
+  });
+});
