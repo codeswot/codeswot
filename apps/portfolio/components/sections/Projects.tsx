@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { Project } from '@/lib/portfolio';
 import { splitProjects } from '@/lib/work';
 import { CaseStudy } from './CaseStudy';
+import { FunCard } from './FunCard';
 import { MoreWork } from './MoreWork';
 import { ProjectDetails } from './ProjectDetails';
 import { SectionEyebrow } from './SectionHeading';
@@ -37,6 +38,8 @@ export const Projects = ({ projects }: { projects: Project[] }) => {
             />
           </div>
         ))}
+
+        <FunCard />
 
         <MoreWork projects={rest} onOpen={setSelected} spaced={featured.length > 0} />
       </div>

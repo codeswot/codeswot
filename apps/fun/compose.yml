@@ -1,0 +1,32 @@
+services:
+  partytrick:
+    image: codeswot-fun:local
+    depends_on:
+      - soundsend
+    networks:
+      - tunnel
+    read_only: true
+    tmpfs:
+      - /data
+      - /config
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  soundsend:
+    image: sound-send:local
+    networks:
+      - tunnel
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+networks:
+  tunnel:
+    external: true
+    name: internaltools-tmpcds-dvroqr_default

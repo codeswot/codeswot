@@ -1,0 +1,19 @@
+:8080 {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	redir /sound-send /sound-send/ 308
+
+	handle_path /sound-send/* {
+		reverse_proxy soundsend:8080
+	}
+
+	handle {
+		root * /srv
+		file_server
+	}
+}
