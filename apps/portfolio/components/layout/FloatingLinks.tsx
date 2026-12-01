@@ -17,7 +17,7 @@ export const FloatingLinks = ({ profile }: { profile: Profile }) => (
               href={href}
               target="_blank"
               rel="me noopener noreferrer"
-              className="block p-2 text-[#a3b2c3] transition-[color,transform] duration-200 hover:-translate-y-0.5 hover:text-brand"
+              className="block p-2 text-[#a3b2c3] transition-colors duration-200 hover:text-brand"
               aria-label={`${label} Profile (opens in new tab)`}
             >
               <Icon size={20} aria-hidden="true" />
