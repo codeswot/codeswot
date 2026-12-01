@@ -283,15 +283,14 @@ const CV_PROJECTS: CvProject[] = [
       'This site: a portfolio you can chat with and call from the browser, backed by a self-hosted Go and PocketBase platform I run myself.',
     problem: paragraphs(
       'A portfolio is often the first thing a client sees, and a static page with a contact form leaves them waiting on an email to find out whether anyone is there.',
-      'The first version ran on Firebase. Then storage started demanding a paid plan and its files could no longer be downloaded, while the content and every conversation sat on a platform I did not control.',
+      'The first version ran on Firebase, so the content and every conversation sat on a platform I did not control.',
       'I wanted visitors to reach me in real time, by text or by voice, and to own every part of the stack that makes that work.',
     ),
     built: paragraphs(
       'A monorepo with three parts that share one backend.',
-      'The portfolio is a statically exported Next.js site on Cloudflare Workers. It is pre-rendered at build time and refreshes from the backend on load, so edits appear without a redeploy. Visitors can chat with me and call me from the browser without signing up.',
+      'The portfolio is built with Next.js on Cloudflare Workers. Visitors can chat with me and call me from the browser without signing up.',
       'The backend is Go on PocketBase, in Docker behind a Cloudflare Tunnel, with files and daily backups on Cloudflare R2. Visitors get anonymous accounts that can only read and write their own chat, and realtime enforces the same rules. Voice calls run on Cloudflare Realtime SFU and TURN: the Go service relays WebRTC signalling with the app secret kept on the server, and each side can only publish its own track and receive the other’s.',
       'The admin is a Flutter app for macOS, iOS and Android with push notifications. From it I edit every piece of content, answer chats and pick up calls natively with flutter_webrtc.',
-      'A one-shot importer moved the old Firebase content across in a single transaction.',
     ),
     role: 'Design, backend, web and mobile',
     year: '2023–present',

@@ -78,12 +78,6 @@ export function linkLabel(href: string): string {
   return href.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/\/$/, '');
 }
 
-export const firstParagraph = (text?: string): string | undefined =>
-  text
-    ?.trim()
-    .split(/\n\s*\n/)[0]
-    .trim();
-
 export function projectMeta(project: Project): string {
   const parts: string[] = [];
   if (project.role?.trim()) parts.push(`Role: ${project.role.trim()}`);

@@ -1,17 +1,17 @@
 import type { Project } from '@/lib/portfolio';
 import { Button } from '@/components/ui/button';
-import { firstParagraph, linkLabel, projectHref, projectMeta, stackLabel } from '@/lib/work';
+import { linkLabel, projectHref, stackLabel } from '@/lib/work';
 import { DIAGRAMS } from './diagrams';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const LABEL = 'font-mono text-xs uppercase tracking-[0.08em] text-ink-muted';
 
-const Block = ({ label, text }: { label: string; text?: string }) =>
+const Facet = ({ label, text }: { label: string; text: string }) =>
   text ? (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1.5">
       <span className={LABEL}>{label}</span>
-      <p className="text-[15px] leading-relaxed text-ink-body">{text}</p>
+      <p className="font-mono text-xs leading-relaxed text-[#9ff5df]">{text}</p>
     </div>
   ) : null;
 
@@ -49,9 +49,8 @@ export const CaseStudy = ({
   onOpen: () => void;
 }) => {
   const href = projectHref(project);
-  const meta = projectMeta(project);
   const stack = stackLabel(project, 99);
-  const pitch = project.pitch?.trim() ? project.pitch : project.description;
+  const industries = project.industries.join(' · ');
   const kicker = `${pad(index + 1)} / ${pad(total)}${project.kicker?.trim() ? ` · ${project.kicker.trim()}` : ''}`;
   const hasDiagram = Boolean(project.diagram && DIAGRAMS[project.diagram]);
   const titleId = `case-${project.id}-title`;
@@ -77,13 +76,15 @@ export const CaseStudy = ({
       {project.title}
     </h3>
   );
-  const pitchEl = pitch ? (
-    <p className="text-base leading-relaxed text-[#dce6f0]">{pitch}</p>
+  const descriptionEl = project.description.trim() ? (
+    <p className="text-base leading-relaxed text-[#dce6f0]">{project.description}</p>
   ) : null;
-  const stackEl = stack ? (
-    <p className="font-mono text-xs leading-relaxed text-[#9ff5df]">{stack}</p>
-  ) : null;
-  const metaEl = meta ? <p className="font-mono text-xs text-ink-muted">{meta}</p> : null;
+  const facets = (
+    <>
+      <Facet label="Stack" text={stack} />
+      <Facet label="Industries" text={industries} />
+    </>
+  );
   const button = (
     <Button
       onClick={onOpen}
@@ -111,15 +112,10 @@ export const CaseStudy = ({
           <div className="flex flex-col gap-4">
             {header}
             {title}
-            {pitchEl}
-            {metaEl}
+            {descriptionEl}
             {button}
           </div>
-          <div className="flex flex-col gap-5">
-            <Block label="The problem" text={firstParagraph(project.problem)} />
-            <Block label="What I built" text={firstParagraph(project.built)} />
-            {stackEl}
-          </div>
+          <div className="flex flex-col gap-5">{facets}</div>
         </div>
       </article>
     );
@@ -131,11 +127,8 @@ export const CaseStudy = ({
     <div className="flex flex-col gap-4 p-6 md:p-8">
       {header}
       {title}
-      {pitchEl}
-      <Block label="The problem" text={firstParagraph(project.problem)} />
-      <Block label="What I built" text={firstParagraph(project.built)} />
-      {stackEl}
-      {metaEl}
+      {descriptionEl}
+      {facets}
       {button}
     </div>
   );

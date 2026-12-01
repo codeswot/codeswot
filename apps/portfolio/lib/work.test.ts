@@ -4,7 +4,6 @@ import {
   applyCaseStudyFallback,
   defaultFilterMode,
   filterOptions,
-  firstParagraph,
   heroWorkEntries,
   linkLabel,
   matchesFilter,
@@ -233,19 +232,5 @@ describe('applyCaseStudyFallback', () => {
   test('keeps a pitch the CMS already has', () => {
     const [bookify] = applyCaseStudyFallback([project({ title: 'Bookify', pitch: 'Mine.' })]);
     expect(bookify.pitch).toBe('Mine.');
-  });
-});
-
-describe('firstParagraph', () => {
-  test('returns the text before the first blank line', () => {
-    expect(firstParagraph('One.\nStill one.\n\nTwo.')).toBe('One.\nStill one.');
-  });
-
-  test('trims, and treats whitespace-only lines as blank', () => {
-    expect(firstParagraph('  One.  \n \nTwo.')).toBe('One.');
-  });
-
-  test('passes through missing text', () => {
-    expect(firstParagraph(undefined)).toBeUndefined();
   });
 });
