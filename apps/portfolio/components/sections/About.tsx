@@ -114,7 +114,7 @@ export const About = ({ profile, mentors }: { profile: Profile; mentors: Mentor[
           )}
         </div>
 
-        <div className="mb-20 grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="mb-20 grid items-start gap-14 lg:gap-20 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="reveal space-y-6" style={{ animationDelay: '60ms' }}>
             <p className="whitespace-pre-line leading-relaxed text-ink-body">{profile.about}</p>
             {profile.favoriteTools.length > 0 && (

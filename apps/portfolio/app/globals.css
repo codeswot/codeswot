@@ -261,6 +261,33 @@ html:has(dialog[open], [data-scroll-lock]) {
   animation: panel-in 180ms ease-out both;
 }
 
+@keyframes glow-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate3d(2%, 1%, 0) rotate(3deg);
+  }
+}
+
+.terminal-glow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.terminal-glow::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  background:
+    radial-gradient(ellipse 70% 60% at 0% 0%, rgba(100, 255, 218, 0.035), transparent 70%),
+    radial-gradient(ellipse 70% 60% at 100% 100%, rgba(122, 140, 255, 0.03), transparent 70%);
+  animation: glow-drift 40s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -270,7 +297,8 @@ html:has(dialog[open], [data-scroll-lock]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .panel-in {
+  .panel-in,
+  .terminal-glow::before {
     animation: none;
   }
 }

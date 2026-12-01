@@ -77,14 +77,7 @@ export const Home = ({ portfolio }: { portfolio: Portfolio }) => {
       data-reveal
       className="relative flex min-h-screen items-start justify-center px-4 pt-28 sm:px-6 md:items-center"
     >
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 60% 50% at 50% 45%, rgba(100,255,218,0.05), transparent 70%)',
-        }}
-        aria-hidden="true"
-      />
+      <div className="terminal-glow" aria-hidden="true" />
       {/* Same column as the original site's terminal: max-w-4xl with lg:px-24 (~700px card) */}
       <div className="relative z-10 mx-auto w-full max-w-4xl px-0 sm:px-2 lg:px-24">
         <div className="w-full overflow-hidden rounded-2xl border border-brand/25 bg-navy">
