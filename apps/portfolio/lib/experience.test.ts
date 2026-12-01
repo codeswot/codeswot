@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { descriptionPoints, formatDuration, formatPeriod, highlightFigures } from './experience';
+import {
+  descriptionPoints,
+  formatDuration,
+  formatPeriod,
+  formatYearRange,
+  highlightFigures,
+  nextTabIndex,
+} from './experience';
 
 const date = (iso: string) => new Date(iso);
 
@@ -118,5 +125,39 @@ describe('highlightFigures', () => {
 
   test('returns nothing for empty text', () => {
     expect(highlightFigures('')).toEqual([]);
+  });
+});
+
+describe('formatYearRange', () => {
+  test('current role ends in now', () => {
+    expect(formatYearRange({ start: '2025-02-01', current: true })).toBe('2025 - now');
+  });
+
+  test('past role shows both years', () => {
+    expect(formatYearRange({ start: '2024-01-01', end: '2025-03-01', current: false })).toBe(
+      '2024 - 2025',
+    );
+  });
+
+  test('same year collapses', () => {
+    expect(formatYearRange({ start: '2024-01-01', end: '2024-09-01', current: false })).toBe(
+      '2024',
+    );
+  });
+});
+
+describe('nextTabIndex', () => {
+  test('moves and wraps', () => {
+    expect(nextTabIndex(0, 'ArrowDown', 3)).toBe(1);
+    expect(nextTabIndex(2, 'ArrowRight', 3)).toBe(0);
+    expect(nextTabIndex(0, 'ArrowUp', 3)).toBe(2);
+    expect(nextTabIndex(1, 'ArrowLeft', 3)).toBe(0);
+  });
+
+  test('home, end and other keys', () => {
+    expect(nextTabIndex(1, 'Home', 3)).toBe(0);
+    expect(nextTabIndex(1, 'End', 3)).toBe(2);
+    expect(nextTabIndex(1, 'a', 3)).toBeUndefined();
+    expect(nextTabIndex(0, 'End', 0)).toBeUndefined();
   });
 });
