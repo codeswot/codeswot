@@ -20,7 +20,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap"
     />
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/style.css?v=2" />
   </head>
   <body>
     <main>
@@ -31,6 +31,10 @@
         <h1>Fun with code.</h1>
         <p class="lead">
           Party tricks and small experiments. No accounts. Add it to your home screen, grab a friend's phone and try one.
+        </p>
+        <button id="install" class="install" type="button" hidden>Install app <span aria-hidden="true">↓</span></button>
+        <p id="ios-install" class="install-hint" hidden>
+          To install on iPhone: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
         </p>
       </header>
 
@@ -60,8 +64,6 @@
         <span>more tricks soon</span>
       </footer>
     </main>
-    <script>
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
-    </script>
+    <script src="/app.js?v=2" defer></script>
   </body>
 </html>

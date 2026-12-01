@@ -6,7 +6,7 @@
 		Referrer-Policy strict-origin-when-cross-origin
 	}
 
-	@revalidate path / /index.html /sw.js /manifest.webmanifest /sound-send/manifest.webmanifest
+	@revalidate path / /index.html /style.css /app.js /sw.js /manifest.webmanifest /sound-send/manifest.webmanifest
 	header @revalidate Cache-Control no-cache
 
 	@manifest path /manifest.webmanifest /sound-send/manifest.webmanifest

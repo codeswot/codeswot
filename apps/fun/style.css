@@ -84,6 +84,49 @@ h1 {
   line-height: 1.7;
 }
 
+.install {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 24px;
+  padding: 0 20px;
+  border: 1px solid var(--mint);
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--mint);
+  cursor: pointer;
+  transition: background-color 180ms ease-out;
+}
+
+.install:hover {
+  background: rgba(100, 255, 218, 0.1);
+}
+
+.install:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 4px;
+}
+
+.install[hidden],
+.install-hint[hidden] {
+  display: none;
+}
+
+.install-hint {
+  margin: 24px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.install-hint strong {
+  color: var(--heading);
+  font-weight: 500;
+}
+
 .tricks {
   display: grid;
   gap: 16px;

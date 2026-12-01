@@ -1,8 +1,9 @@
 const PREFIX = 'codeswot-fun-'
-const CACHE = `${PREFIX}v2`
+const CACHE = `${PREFIX}v4`
 const SHELL = [
   '/',
-  '/style.css',
+  '/style.css?v=2',
+  '/app.js?v=2',
   '/manifest.webmanifest',
   '/icons/icon.svg',
   '/icons/icon-192.png',
