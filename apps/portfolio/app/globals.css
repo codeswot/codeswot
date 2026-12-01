@@ -288,6 +288,38 @@ html:has(dialog[open], [data-scroll-lock]) {
   will-change: transform;
 }
 
+@property --fun-track-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes fun-track {
+  to {
+    --fun-track-angle: 360deg;
+  }
+}
+
+.fun-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--fun-track-angle),
+    transparent 0deg 300deg,
+    rgba(100, 255, 218, 0.15) 320deg,
+    rgba(100, 255, 218, 0.55) 352deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: fun-track 7s linear infinite;
+}
+
 @keyframes fun-wave {
   50% {
     height: 28px;
@@ -325,6 +357,7 @@ html:has(dialog[open], [data-scroll-lock]) {
 @media (prefers-reduced-motion: reduce) {
   .panel-in,
   .terminal-glow::before,
+  .fun-card::before,
   .fun-wave i {
     animation: none;
   }

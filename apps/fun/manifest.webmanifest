@@ -1,0 +1,32 @@
+{
+  "name": "Fun · Codeswot",
+  "short_name": "Fun",
+  "description": "Party tricks and small interactive experiments by Codeswot.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f1722",
+  "theme_color": "#0f1722",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Sound Send",
+      "short_name": "Sound Send",
+      "description": "Send a message between two phones as sound or light.",
+      "url": "/sound-send/",
+      "icons": [{ "src": "/sound-send/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

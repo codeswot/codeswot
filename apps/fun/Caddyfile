@@ -6,14 +6,28 @@
 		Referrer-Policy strict-origin-when-cross-origin
 	}
 
+	@revalidate path / /index.html /sw.js /manifest.webmanifest /sound-send/manifest.webmanifest
+	header @revalidate Cache-Control no-cache
+
+	@manifest path /manifest.webmanifest /sound-send/manifest.webmanifest
+	header @manifest Content-Type application/manifest+json
+
 	redir /sound-send /sound-send/ 308
 
-	handle_path /sound-send/* {
-		reverse_proxy soundsend:8080
-	}
+	route {
+		handle /sound-send/manifest.webmanifest {
+			rewrite * /manifest.webmanifest
+			root * /srv
+			file_server
+		}
 
-	handle {
-		root * /srv
-		file_server
+		handle_path /sound-send/* {
+			reverse_proxy soundsend:8080
+		}
+
+		handle {
+			root * /srv
+			file_server
+		}
 	}
 }

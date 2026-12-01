@@ -7,6 +7,13 @@
     <meta name="theme-color" content="#0f1722" />
     <title>Fun · Codeswot</title>
     <meta name="description" content="Party tricks and small interactive experiments by Codeswot." />
+    <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Fun" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,7 +30,7 @@
         <p class="prompt"><span>$</span> ls ~/fun</p>
         <h1>Fun with code.</h1>
         <p class="lead">
-          Party tricks and small experiments. No accounts, no installs. Grab a friend's phone and try one.
+          Party tricks and small experiments. No accounts. Add it to your home screen, grab a friend's phone and try one.
         </p>
       </header>
 
@@ -53,5 +60,8 @@
         <span>more tricks soon</span>
       </footer>
     </main>
+    <script>
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js')
+    </script>
   </body>
 </html>

@@ -6,7 +6,7 @@ export const FunCard = () => (
     href={FUN_URL}
     target="_blank"
     rel="noopener noreferrer"
-    className="group reveal mt-16 flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-navy px-5 py-4 transition-colors duration-200 hover:border-brand/30 md:px-6"
+    className="fun-card group reveal relative mt-16 flex items-center gap-5 rounded-2xl border border-white/[0.08] bg-navy px-5 py-4 transition-colors duration-200 hover:border-brand/30 md:px-6"
   >
     <span
       className="fun-wave flex h-12 w-20 flex-none items-center justify-center gap-[3px] rounded-lg bg-brand/[0.06]"
