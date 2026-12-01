@@ -171,19 +171,31 @@ const CV_EXPERIENCE = [
   },
 ];
 
-const CV_PROJECTS = [
-  {
-    title: 'Codeswot',
-    description:
-      'Personal developer portfolio and self-hosted real-time communication platform built as a full-stack monorepo (Feb 2023 – Present). Combines a static Next.js frontend on Cloudflare Workers Static Assets, a custom Go + PocketBase backend deployed via Dokploy behind a Cloudflare Tunnel with Cloudflare R2 storage and daily backups, and a cross-platform Flutter admin dashboard (macOS, iOS, Android) for managing content, real-time visitor chat, and live WebRTC voice calls over Cloudflare Realtime Serverless SFU and TURN. Originally built on Firebase and migrated to a self-hosted stack.',
-    links: ['https://codeswot.dev', 'https://github.com/codeswot/codeswot'],
-    technologies: ['Next.js', 'PocketBase', 'Go', 'Flutter', 'Firebase', 'Cloudflare', 'WebRTC'],
-    order: 0,
-  },
+interface CvProject {
+  title: string;
+  description: string;
+  links: string[];
+  technologies: string[];
+  order: number;
+  featured: boolean;
+  kicker: string;
+  pitch: string;
+  problem: string;
+  built: string;
+  role: string;
+  year: string;
+  team: string;
+  industries: string[];
+  diagram: string;
+}
+
+const paragraphs = (...blocks: string[]): string => blocks.join('\n\n');
+
+const CV_PROJECTS: CvProject[] = [
   {
     title: 'Bookify',
     description:
-      'Offline-first, multi-tenant ERP for Nigerian businesses that keeps every branch trading through power and internet outages. Devices on the same network discover each other over mDNS and form a local offline mesh that syncs without internet, then reconcile to the cloud through PowerSync over Postgres when connectivity returns. Includes device licensing with per-device daily billing, revocation and replacement flows enforced at the database level.',
+      'Offline-first, multi-tenant ERP for Nigerian businesses. Branch devices form a local mesh over mDNS and keep trading with the internet down, then reconcile to the cloud through PowerSync when it returns.',
     links: ['https://usebookify.com'],
     technologies: [
       'Flutter',
@@ -195,32 +207,386 @@ const CV_PROJECTS = [
       'Redis',
       'PowerSync',
       'mDNS',
+      'Rust',
+      'SQLite',
+      'Docker',
+      'Firebase',
+      'GitLab CI/CD',
     ],
-    order: 1,
+    order: 0,
+    featured: true,
+    kicker: 'Offline-first ERP',
+    pitch:
+      'A multi-tenant ERP that keeps every branch of a Nigerian business trading through power and internet outages.',
+    problem: paragraphs(
+      'Nigerian businesses run on unreliable power and unreliable internet. When the grid or the ISP drops, cloud-only POS and ERP tools stop dead, and every branch stops selling with them.',
+      'The fallbacks make it worse. Sales get written down and keyed in later, stock stops matching between branches, and the owner loses the one thing an ERP is meant to give them: a single view of sales and stock they can trust.',
+      'Licensing has its own trap. Software sold per device gets shared, cloned or left running on lost hardware, and billing it fairly means knowing exactly which devices were active on which day.',
+    ),
+    built: paragraphs(
+      'A Flutter POS that treats the network as optional. Every device keeps its own SQLite database, so a sale never waits on a server.',
+      'Devices on the same branch network discover each other over mDNS and form a local mesh, syncing sales and stock between themselves with no internet at all. When connectivity returns, PowerSync reconciles each device with PostgreSQL in the cloud.',
+      'The cloud side is a multi-tenant NestJS API on PostgreSQL (Drizzle, PgBouncer) with Redis, plus a Next.js web app. Tenant and branch context is resolved on the server for every request, and the API is versioned (/api/v1) with a deprecation window so older POS builds keep working.',
+      'Licensing is enforced by the database, not just the app: a partial unique index allows only one active license per device, with revocation and replacement flows on top. Billing runs per device per day, with timezone-aware day boundaries.',
+    ),
+    role: 'CTO, architecture and delivery',
+    year: '2025–present',
+    team: '10–12 engineers',
+    industries: ['ERP', 'Retail'],
+    diagram: 'bookify',
   },
   {
     title: 'Zapbook',
     description:
-      'Nostr-native, offline-first social reading app with reading circles and on-device AI quizzes; built in spare time.',
+      'Nostr-native, offline-first social reading app. Reading circles finish books together with daily streaks, live leaderboards, chapter quizzes and real rewards for top readers.',
     links: ['https://zapbook.space'],
-    technologies: ['Flutter', 'Nostr', 'Marmot', 'SQLite'],
+    technologies: ['Flutter', 'Nostr', 'Marmot', 'OpenMLS', 'Rust', 'SQLite'],
+    order: 1,
+    featured: true,
+    kicker: 'Nostr-native social reading',
+    pitch:
+      'Turns reading from a solitary chore into a competitive group sport, with streaks, leaderboards, quizzes and real rewards.',
+    problem: paragraphs(
+      'Long-form reading loses to short-form feeds. People start books with good intentions and drift off a few chapters in, and reading alone gives them nothing to keep them going.',
+      'Book clubs help, but they run on group chats and goodwill: no shared progress, no way to tell who actually read the chapter, and nothing that rewards finishing. Most social reading apps also own your identity and your group, so the community lives and dies with one company’s servers.',
+    ),
+    built: paragraphs(
+      'A Flutter app that turns a reading group into a structured, competitive circle. Members keep daily reading streaks, climb a live leaderboard and take a comprehension quiz for each chapter, generated on the device by AI. The top readers earn real monetary rewards.',
+      'It is Nostr-native, so identity and social data are not locked to one server. Group messaging runs on the Marmot protocol, with a Rust core on OpenMLS that end-to-end encrypts every group message before it reaches the relays.',
+      'It is offline-first on SQLite: progress, streaks and quizzes keep working with no signal and sync once the phone is back online.',
+    ),
+    role: 'Creator',
+    year: '',
+    team: '',
+    industries: ['Education', 'Social'],
+    diagram: 'zapbook',
+  },
+  {
+    title: 'Codeswot',
+    description:
+      'This site. A Next.js portfolio on Cloudflare, a self-hosted Go + PocketBase backend, and a Flutter admin app for content, live visitor chat and WebRTC voice calls.',
+    links: ['https://codeswot.dev', 'https://github.com/codeswot/codeswot'],
+    technologies: [
+      'Next.js',
+      'Go',
+      'PocketBase',
+      'Flutter',
+      'WebRTC',
+      'Cloudflare',
+      'Docker',
+      'Firebase',
+    ],
     order: 2,
+    featured: true,
+    kicker: 'Self-hosted portfolio and real-time platform',
+    pitch:
+      'This site: a portfolio you can chat with and call from the browser, backed by a self-hosted Go and PocketBase platform I run myself.',
+    problem: paragraphs(
+      'A portfolio is often the first thing a client sees, and a static page with a contact form leaves them waiting on an email to find out whether anyone is there.',
+      'The first version ran on Firebase. Then storage started demanding a paid plan and its files could no longer be downloaded, while the content and every conversation sat on a platform I did not control.',
+      'I wanted visitors to reach me in real time, by text or by voice, and to own every part of the stack that makes that work.',
+    ),
+    built: paragraphs(
+      'A monorepo with three parts that share one backend.',
+      'The portfolio is a statically exported Next.js site on Cloudflare Workers. It is pre-rendered at build time and refreshes from the backend on load, so edits appear without a redeploy. Visitors can chat with me and call me from the browser without signing up.',
+      'The backend is Go on PocketBase, in Docker behind a Cloudflare Tunnel, with files and daily backups on Cloudflare R2. Visitors get anonymous accounts that can only read and write their own chat, and realtime enforces the same rules. Voice calls run on Cloudflare Realtime SFU and TURN: the Go service relays WebRTC signalling with the app secret kept on the server, and each side can only publish its own track and receive the other’s.',
+      'The admin is a Flutter app for macOS, iOS and Android with push notifications. From it I edit every piece of content, answer chats and pick up calls natively with flutter_webrtc.',
+      'A one-shot importer moved the old Firebase content across in a single transaction.',
+    ),
+    role: 'Design, backend, web and mobile',
+    year: '2023–present',
+    team: 'Solo',
+    industries: ['Messaging', 'Content management'],
+    diagram: 'codeswot',
   },
   {
     title: 'Whitenoise',
     description:
-      'Open-source end-to-end encrypted messenger on Marmot (OpenMLS + Nostr). Core contributor leading the mobile app.',
+      'Open-source end-to-end encrypted messenger on Marmot (OpenMLS + Nostr). Former core contributor, leading the mobile app.',
     links: ['https://whitenoise.chat'],
     technologies: ['Flutter', 'Rust', 'Nostr', 'Marmot', 'OpenMLS'],
     order: 3,
+    featured: false,
+    kicker: 'End-to-end encrypted messenger',
+    pitch:
+      'An open-source messenger with end-to-end encrypted groups, no phone number and no central server, built on Marmot (OpenMLS over Nostr).',
+    problem: paragraphs(
+      'Mainstream messengers encrypt the content but still sit in the middle: they tie you to a phone number, hold the metadata, and can be blocked or switched off in one place.',
+      'Secure group chat is also hard to get right. Encrypting a conversation between two people is well understood; keeping a group’s keys correct as people join, leave and lose devices is not.',
+    ),
+    built: paragraphs(
+      'As a core contributor I led the Flutter mobile app, working across the app and the Rust core underneath it.',
+      'Messages use the Marmot protocol: MLS group encryption through OpenMLS, carried over Nostr relays, so there is no central server to trust and no phone number to hand over. MLS gives groups forward secrecy and post-compromise security as members come and go.',
+      'The mobile work was about making keys, relays and group membership feel like an ordinary messenger.',
+    ),
+    role: 'Core contributor, mobile lead',
+    year: '',
+    team: 'Open source',
+    industries: ['Messaging', 'Privacy'],
+    diagram: '',
+  },
+  {
+    title: 'ZenDial',
+    description:
+      'Privacy-first, minimalist Android dialer. Every incoming call is silent unless a contact or group has earned the right to ring. Flutter on top of native Kotlin Telecom services.',
+    links: ['https://zendial.geeksaxis.com/'],
+    technologies: ['Flutter', 'Kotlin', 'SQLite'],
+    order: 4,
+    featured: false,
+    kicker: 'Android system dialer',
+    pitch:
+      'A privacy-first dialer that flips the default: every call is silent unless a contact earns the right to ring.',
+    problem: paragraphs(
+      'Phones treat every incoming call the same. A spam robodialer, an unscheduled check-in and an urgent family call all get the same high-priority interruption.',
+      'Do Not Disturb is too rigid to fix it, and third-party call blockers rarely integrate at the level of the system dialer. Most miss VoIP calls from apps like WhatsApp entirely.',
+    ),
+    built: paragraphs(
+      'A replacement for the stock Android phone app that flips the default: silence first, and a contact or group earns the right to ring.',
+      'Custom Kotlin services extend Android’s CallScreeningService and InCallService to intercept incoming cellular and VoIP calls at the OS level and apply deterministic routing rules before the phone makes a sound. They talk both ways with the Flutter UI over typed platform channels.',
+      'The interface is low-friction and distraction-free, in Material 3 Expressive. Everything is local-first: the contact index, call logs and routing rules stay on the device in SQLite, with no analytics SDKs, no background tracking and no cloud sync.',
+    ),
+    role: '',
+    year: '',
+    team: '',
+    industries: ['Telecom', 'Privacy'],
+    diagram: 'zendial',
+  },
+  {
+    title: 'Cap Wallet',
+    description:
+      'Self-custody wallet for payments, cards, swaps and markets across chains, with an AI assistant that scans contracts before you sign.',
+    links: ['https://capwallet.app'],
+    technologies: ['Flutter', 'Breez SDK', 'Solidity', 'Go'],
+    order: 5,
+    featured: false,
+    kicker: 'Self-custody multichain wallet',
+    pitch:
+      'One self-custody wallet for payments, cards, swaps and markets across chains, with an AI assistant that checks contracts before you sign.',
+    problem: paragraphs(
+      'Self-custody usually means juggling apps: a wallet per chain, a separate card, a separate exchange.',
+      'And when an app asks you to sign a contract, most wallets show you something you cannot read. Signing blind is one of the easiest ways to lose funds.',
+    ),
+    built: paragraphs(
+      'A Flutter wallet where users keep their own keys and still get everyday money features: payments, cards, swaps and markets across chains.',
+      'Lightning payments run on the Breez SDK, alongside Solidity contracts and Go services.',
+      'An AI assistant scans a contract before you sign it, so risky approvals are caught before they reach the chain.',
+    ),
+    role: 'Core contributor',
+    year: '',
+    team: '',
+    industries: ['Wallets', 'Crypto', 'Fintech', 'AI'],
+    diagram: '',
+  },
+  {
+    title: 'Volt (React Native)',
+    description:
+      'Open-source Bitcoin wallet, built in React Native and TypeScript. Core contributor.',
+    links: ['https://github.com/Zero-1729/volt'],
+    technologies: ['React Native', 'TypeScript'],
+    order: 6,
+    featured: false,
+    kicker: 'Open-source Bitcoin wallet',
+    pitch: 'An open-source Bitcoin wallet in React Native and TypeScript, where anyone can read the code that holds their keys.',
+    problem:
+      'A Bitcoin wallet asks you to trust it with your keys. A closed-source wallet asks you to do that without being able to check how they are handled.',
+    built:
+      'Contributed to Volt as a core contributor: an open-source Bitcoin wallet written in React Native and TypeScript, developed in the open so anyone can audit it.',
+    role: 'Core contributor',
+    year: '',
+    team: 'Open source',
+    industries: ['Wallets', 'Bitcoin', 'Crypto'],
+    diagram: '',
+  },
+  {
+    title: 'Volt (iOS)',
+    description:
+      'The native iOS version of the Volt Bitcoin wallet, written in Swift. Core contributor.',
+    links: ['https://github.com/Zero-1729/volt-ios'],
+    technologies: ['Swift'],
+    order: 7,
+    featured: false,
+    kicker: 'Native iOS Bitcoin wallet',
+    pitch: 'The native Swift version of the open-source Volt Bitcoin wallet.',
+    problem:
+      'A cross-platform wallet is a compromise on iOS. A native build gets the platform’s own UI and security features without a JavaScript layer in between.',
+    built:
+      'Contributed to the native iOS version of Volt as a core contributor, written in Swift and developed in the open alongside the React Native app.',
+    role: 'Core contributor',
+    year: '',
+    team: 'Open source',
+    industries: ['Wallets', 'Bitcoin', 'Crypto'],
+    diagram: '',
+  },
+  {
+    title: 'Nahdi',
+    description:
+      'Coupon redemption for a medical e-commerce app serving 1M+ users across the UAE, Saudi Arabia and Kuwait. Built at GeeksAxis.',
+    links: ['https://www.nahdionline.com'],
+    technologies: ['TypeScript', 'NodeJs'],
+    order: 8,
+    featured: false,
+    kicker: 'Medical e-commerce',
+    pitch:
+      'Coupon redemption for a medical e-commerce app with over a million users across the UAE, Saudi Arabia and Kuwait.',
+    problem:
+      'Nahdi’s medical e-commerce app serves over a million users in three countries. Coupons there have to redeem correctly every time, in every market, for every one of those users.',
+    built: paragraphs(
+      'Built the coupon redemption feature at GeeksAxis, in TypeScript and Node.js.',
+      'It sat within the backend services behind the mobile clients, where I also worked on REST endpoints, authentication and the data layer, alongside the backend and QA teams.',
+    ),
+    role: 'Software engineer at GeeksAxis',
+    year: '2023–2024',
+    team: '',
+    industries: ['E-commerce', 'Health'],
+    diagram: '',
   },
   {
     title: 'SkuidPay',
     description:
-      'P2P crypto trading automation platform: idempotency-keyed payment triggers via a polling sweep, Postgres-based distributed rate limiting, cohort scheduling and per-user audit reports.',
+      'P2P crypto trading automation with idempotent payment triggers, Postgres-based distributed rate limiting, cohort scheduling and per-user audit reports.',
     links: ['https://skuidpay.com'],
     technologies: ['NestJS', 'PostgreSQL', 'Flutter', 'Cloud Run'],
-    order: 4,
+    order: 9,
+    featured: false,
+    kicker: 'P2P crypto trading automation',
+    pitch:
+      'Automates the peer-to-peer crypto trading loop without ever paying anyone twice.',
+    problem: paragraphs(
+      'Peer-to-peer crypto traders run the same loop all day: watch for orders, confirm payments, release funds. Doing it by hand is slow.',
+      'Automating it naively is dangerous. A retried or duplicated trigger can pay someone twice, and exchange APIs cut off anyone who calls them too fast.',
+    ),
+    built: paragraphs(
+      'A NestJS and PostgreSQL platform with a Flutter client, running on Cloud Run.',
+      'Payment triggers carry idempotency keys and fire from a polling sweep, so a retry or a crashed worker cannot send the same payment twice. Rate limiting is distributed and lives in Postgres, so every Cloud Run instance shares one budget.',
+      'Users are scheduled in cohorts, and each gets a per-user audit report of what the automation did on their behalf.',
+    ),
+    role: '',
+    year: '',
+    team: '',
+    industries: ['Wallets', 'Crypto', 'Fintech'],
+    diagram: '',
+  },
+  {
+    title: 'Vapp Consulting',
+    description:
+      'Visa and relocation platform for African travellers, with an itinerary planner, application tracking and a relocation companion covering 50+ destinations.',
+    links: ['https://vappconsulting.com', 'https://emigrates.vappconsulting.com'],
+    technologies: ['Next.js', 'NestJS', 'TypeScript', 'PostgreSQL', 'Cloudflare', 'Docker'],
+    order: 10,
+    featured: false,
+    kicker: 'Visa and relocation platform',
+    pitch:
+      'A self-service visa platform for African travellers that ranks on Google and follows applicants from eligibility check to embassy appointment.',
+    problem: paragraphs(
+      'Applying for an international visa usually means fragmented paperwork, opaque processing timelines and a lot of back-and-forth with agents.',
+      'Travellers struggled to find clear, country-specific requirements through search, and once they had submitted, they could not see where their documents stood.',
+    ),
+    built: paragraphs(
+      'A fast, self-service web platform built to rank organically on Google and guide applicants from the first eligibility check to tracking after submission.',
+      'An itinerary planner organises day-by-day schedules alongside the flight reservations, hotel bookings and travel insurance a visa application needs. Application tracking shows every stage of a file, from expert document review to embassy appointment, so nobody has to chase for a status.',
+      'Technical SEO is built in: semantic page structure, dynamic metadata, JSON-LD structured data, clean URLs and automated sitemaps, so each country’s visa page is indexed cleanly and ranks for high-intent searches.',
+      'It grew into Emigrate (emigrates.vappconsulting.com), a global mobility platform for skilled work sponsorship, study visas, permanent residency and family reunification across 50+ destinations, with an anonymous eligibility wizard, live passport-restriction checks and a client dashboard for long-running relocations.',
+    ),
+    role: '',
+    year: '',
+    team: '',
+    industries: ['Travel'],
+    diagram: '',
+  },
+  {
+    title: 'PalGo',
+    description:
+      'Social commerce that helps people digitize and monetize their assets and skills, connecting buyers and sellers.',
+    links: [
+      'https://palgo.com/',
+      'https://play.google.com/store/apps/details?id=io.palgo.app/',
+      'https://apps.apple.com/us/app/palgo/id1564038164/',
+    ],
+    technologies: ['Flutter', 'NodeJs', 'Codemagic', 'Firebase', 'Solidity'],
+    order: 11,
+    featured: false,
+    kicker: 'Social commerce',
+    pitch: 'Social commerce where people sell their assets and skills, and get paid out in near real time.',
+    problem: paragraphs(
+      'Plenty of people have skills and assets worth paying for but no simple way to sell them online.',
+      'For small sellers, slow payouts hurt too: waiting days for earnings to settle squeezes the cash flow they depend on.',
+    ),
+    built: paragraphs(
+      'Shipped one Flutter codebase across web, macOS, Windows, Android and iOS, turning designs into UI with the design team and iterating on user feedback.',
+      'Integrated KIN blockchain payouts in Node.js, giving users near-instant early access to their earnings instead of a multi-day settlement window.',
+      'Built an offline-first chat layer with SQLite and Firebase that cut Firebase reads and made messages and images load faster.',
+    ),
+    role: 'Mobile and Node.js developer',
+    year: '2021–2023',
+    team: '',
+    industries: ['E-commerce', 'Crypto'],
+    diagram: '',
+  },
+  {
+    title: 'JanguAsk',
+    description:
+      'Q&A and learning community: ask questions in any subject, get answers from people who know, and share videos, lecture materials and quizzes.',
+    links: ['https://janguask.com/', 'https://play.google.com/store/apps/details?id=com.janguask.app'],
+    technologies: ['Flutter', 'NodeJs', 'Codemagic', 'ReactJs'],
+    order: 12,
+    featured: false,
+    kicker: 'Q&A and learning community',
+    pitch: 'A community where students ask anything, get rich answers, and share and practise what they learn.',
+    problem:
+      'Students get stuck outside class, and the good answers, notes and practice material are scattered across group chats and private folders.',
+    built: paragraphs(
+      'A Flutter app and React web platform on a Node.js backend, where users ask questions in any subject or field of study and get answers from a knowledgeable community.',
+      'Beyond Q&A, users share educational videos and lecture materials and take multiple-choice tests and quizzes in their subjects, so asking, learning and practising happen in one place. Mobile builds ship through Codemagic.',
+    ),
+    role: '',
+    year: '',
+    team: '',
+    industries: ['Education'],
+    diagram: '',
+  },
+  {
+    title: 'ResQMe',
+    description:
+      'AI-driven safety platform that uses geofencing to warn people when they are close to a danger zone. Built as a response to insecurity in Nigeria.',
+    links: ['https://resqdash.netlify.app/'],
+    technologies: ['VueJs', 'Flutter', 'TensorFlow', 'NodeJs', 'Codemagic', 'Go'],
+    order: 13,
+    featured: false,
+    kicker: 'AI-driven safety alerts',
+    pitch: 'Warns people before they walk into danger, using AI and geofenced danger zones.',
+    problem:
+      'Insecurity in parts of Nigeria means people can travel into danger without knowing it, and warnings, when they exist, spread late and by word of mouth.',
+    built: paragraphs(
+      'A data-driven platform built around AI. The Flutter app watches the user’s location against geofenced danger zones and warns them as they get close.',
+      'TensorFlow powers the AI side, Go and Node.js services run the backend, and ResQDash, a Vue dashboard, presents the data.',
+    ),
+    role: '',
+    year: '',
+    team: '',
+    industries: ['Public safety', 'AI'],
+    diagram: '',
+  },
+  {
+    title: 'Clock by DrecSoft',
+    description:
+      'Staff attendance with facial recognition that stops buddy clocking, works offline, and syncs to a cloud portal for reports.',
+    links: ['https://play.google.com/store/apps/dev?id=8368045286018963207'],
+    technologies: ['Flutter', 'Firebase', 'Codemagic', 'TensorFlow'],
+    order: 14,
+    featured: false,
+    kicker: 'Face-recognition attendance',
+    pitch: 'Clock-in by face, so nobody can clock in for someone else, online or offline.',
+    problem:
+      'Registers, PINs and cards are easy to fake: staff clock in for each other, and the falsified times flow straight into attendance records.',
+    built: paragraphs(
+      'A Flutter app that identifies staff with facial recognition on TensorFlow, so fake and buddy clocking stop.',
+      'It works online and offline. Attendance is recorded on the device and uploaded to the cloud portal automatically, where managers monitor attendance and generate reports. Firebase backs the portal and builds ship through Codemagic.',
+    ),
+    role: '',
+    year: '',
+    team: '',
+    industries: ['HR & workforce', 'AI'],
+    diagram: '',
   },
 ];
 
@@ -333,13 +699,7 @@ const syncProjects = async (token: string, techByName: Map<string, string>) => {
     const technologies = project.technologies
       .map((name) => techByName.get(name.toLowerCase()))
       .filter((id): id is string => id !== undefined);
-    const body = {
-      title: project.title,
-      description: project.description,
-      links: project.links,
-      technologies,
-      order: project.order,
-    };
+    const body = { ...project, technologies };
     const existing = byTitle.get(project.title.toLowerCase());
     if (existing) {
       await request(

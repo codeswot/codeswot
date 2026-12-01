@@ -135,7 +135,7 @@ const projectsSpec = CollectionSpec(
     FieldSpec('industries', 'Industries', FieldKind.stringList),
     FieldSpec(
       'diagram',
-      'Diagram key (bookify, zendial, zapbook)',
+      'Diagram key (bookify, zapbook, codeswot, zendial)',
       FieldKind.text,
     ),
     FieldSpec('order', 'Order', FieldKind.integer),

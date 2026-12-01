@@ -78,6 +78,12 @@ export function linkLabel(href: string): string {
   return href.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/\/$/, '');
 }
 
+export const firstParagraph = (text?: string): string | undefined =>
+  text
+    ?.trim()
+    .split(/\n\s*\n/)[0]
+    .trim();
+
 export function projectMeta(project: Project): string {
   const parts: string[] = [];
   if (project.role?.trim()) parts.push(`Role: ${project.role.trim()}`);
@@ -95,7 +101,7 @@ export function heroWorkEntries(projects: Project[]): { featured: Project[]; mor
 }
 
 /** Projects with a hand-drawn architecture diagram in components/sections/diagrams. */
-export const BUILT_IN_DIAGRAMS = ['bookify', 'zendial', 'zapbook'] as const;
+export const BUILT_IN_DIAGRAMS = ['bookify', 'zendial', 'zapbook', 'codeswot'] as const;
 
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]/g, '');
 const firstSentence = (text: string) => {

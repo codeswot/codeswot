@@ -12,7 +12,7 @@ const Block = ({ label, text }: { label: string; text?: string }) =>
   text ? (
     <div className="flex flex-col gap-2">
       <span className={LABEL}>{label}</span>
-      <p className="text-base leading-[1.7] text-ink-body">{text}</p>
+      <p className="whitespace-pre-line text-base leading-[1.7] text-ink-body">{text}</p>
     </div>
   ) : null;
 

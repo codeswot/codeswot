@@ -1,6 +1,6 @@
 import type { Project } from '@/lib/portfolio';
 import { Button } from '@/components/ui/button';
-import { linkLabel, projectHref, projectMeta, stackLabel } from '@/lib/work';
+import { firstParagraph, linkLabel, projectHref, projectMeta, stackLabel } from '@/lib/work';
 import { DIAGRAMS } from './diagrams';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -116,8 +116,8 @@ export const CaseStudy = ({
             {button}
           </div>
           <div className="flex flex-col gap-5">
-            <Block label="The problem" text={project.problem} />
-            <Block label="What I built" text={project.built} />
+            <Block label="The problem" text={firstParagraph(project.problem)} />
+            <Block label="What I built" text={firstParagraph(project.built)} />
             {stackEl}
           </div>
         </div>
@@ -132,8 +132,8 @@ export const CaseStudy = ({
       {header}
       {title}
       {pitchEl}
-      <Block label="The problem" text={project.problem} />
-      <Block label="What I built" text={project.built} />
+      <Block label="The problem" text={firstParagraph(project.problem)} />
+      <Block label="What I built" text={firstParagraph(project.built)} />
       {stackEl}
       {metaEl}
       {button}
