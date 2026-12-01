@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -142,7 +142,39 @@ const ResumePill = ({
   </Button>
 );
 
-const Logo = () => (
+// Width of the full "{C}odeswot" logo at text-2xl mono (10 characters).
+const FULL_LOGO_PX = 150;
+// Minimum free space we want between the full logo and the nav links before collapsing to {C}.
+const BREATHING_ROOM_PX = 320;
+
+/** True when the nav row is too tight to show the full logo next to the links. */
+const useCompactLogo = () => {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const linksRef = useRef<HTMLDivElement>(null);
+  const [compact, setCompact] = useState(false);
+  const [measured, setMeasured] = useState(false);
+
+  useEffect(() => {
+    const row = rowRef.current;
+    const links = linksRef.current;
+    if (!row || !links || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      // Links are display:none on phones (offsetWidth 0): the hamburger leaves plenty of room.
+      const linksWidth = links.offsetWidth;
+      setCompact(linksWidth > 0 && row.clientWidth - linksWidth - FULL_LOGO_PX < BREATHING_ROOM_PX);
+      setMeasured(true);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(row);
+    observer.observe(links);
+    return () => observer.disconnect();
+  }, []);
+
+  return { rowRef, linksRef, compact, measured };
+};
+
+const Logo = ({ compact, animate }: { compact: boolean; animate: boolean }) => (
   <a
     href="#home"
     aria-label="Codeswot - Home"
@@ -151,8 +183,12 @@ const Logo = () => (
     <span className="font-bold">{'{'}</span>
     <span className="font-extrabold">C</span>
     <span className="font-bold">{'}'}</span>
-    {/* Collapses to just {C} from tablet up to small desktops (768-1279px) so it never crowds the nav */}
-    <span className="inline-block max-w-[7ch] overflow-hidden whitespace-nowrap font-semibold text-ink opacity-100 transition-[max-width,opacity] duration-300 ease-out motion-reduce:transition-none md:max-xl:max-w-0 md:max-xl:opacity-0">
+    {/* Collapses to just {C} whenever the nav row gets tight, so the logo never crowds the links */}
+    <span
+      className={`inline-block overflow-hidden whitespace-nowrap font-semibold text-ink ${
+        animate ? 'transition-[max-width,opacity] duration-300 ease-out' : ''
+      } motion-reduce:transition-none ${compact ? 'max-w-0 opacity-0' : 'max-w-[7ch] opacity-100'}`}
+    >
       odeswot
     </span>
   </a>
@@ -184,6 +220,7 @@ export const Navigation = ({ resume }: { resume: string }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { highlighted, announcement, onNavigate } = useShortcutFeedback();
   const activeSection = useActiveSection();
+  const { rowRef, linksRef, compact, measured } = useCompactLogo();
   useKeyboardShortcuts(resume, onNavigate);
   const closeMenu = () => setMenuOpen(false);
 
@@ -212,9 +249,9 @@ export const Navigation = ({ resume }: { resume: string }) => {
         aria-label="Main navigation"
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Logo />
-            <div className="hidden md:flex items-center space-x-8">
+          <div ref={rowRef} className="flex items-center justify-between h-16">
+            <Logo compact={compact} animate={measured} />
+            <div ref={linksRef} className="hidden md:flex items-center space-x-8">
               {NAV_SECTIONS.map((section, index) =>
                 section.section === 'home' ? null : (
                   <NavLink
