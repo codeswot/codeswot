@@ -23,19 +23,19 @@ func firstFilled(values ...string) string {
 
 func profileFields(document Document) (Fields, Files) {
 	return Fields{
-			"introHeader":   document.String("introHeader"),
-			"intro":         document.String("intro"),
-			"about":         document.String("about"),
-			"email":         document.String("email"),
-			"favoriteTools": document.Strings("favoriteTools"),
-			"footTag":       document.String("footTag"),
-			"github":        document.String("github"),
-			"twitter":       document.String("twitter"),
-			"linkedIn":      document.String("linkedIn"),
-		}, Files{
-			"photo":  document.String("profilePhoto"),
-			"resume": document.String("resume"),
-		}
+		"introHeader":   document.String("introHeader"),
+		"intro":         document.String("intro"),
+		"about":         document.String("about"),
+		"email":         document.String("email"),
+		"favoriteTools": document.Strings("favoriteTools"),
+		"footTag":       document.String("footTag"),
+		"github":        document.String("github"),
+		"twitter":       document.String("twitter"),
+		"linkedIn":      document.String("linkedIn"),
+	}, Files{
+		"photo":  document.String("profilePhoto"),
+		"resume": document.String("resume"),
+	}
 }
 
 func quoteFields(document Document) Fields {
@@ -99,14 +99,14 @@ func projectFields(document Document, technologyIDs map[string]string, order int
 		}
 	}
 	return Fields{
-			"title":        document.String("title"),
-			"description":  document.String("description"),
-			"technologies": technologies,
-			"links":        uniqueStrings(links),
-			"order":        order,
-		}, Files{
-			"cover": document.String("icon"),
-		}
+		"title":        document.String("title"),
+		"description":  document.String("description"),
+		"technologies": technologies,
+		"links":        uniqueStrings(links),
+		"order":        order,
+	}, Files{
+		"cover": document.String("icon"),
+	}
 }
 
 func contactFields(document Document) Fields {
