@@ -419,21 +419,28 @@ const CV_PROJECTS: CvProject[] = [
   {
     title: 'Nahdi',
     description:
-      'Coupon redemption for a medical e-commerce app serving 1M+ users across the UAE, Saudi Arabia and Kuwait. Built at GeeksAxis.',
-    links: ['https://www.nahdionline.com'],
-    technologies: ['TypeScript', 'NodeJs'],
+      'Medical e-commerce app serving 1M+ users across the UAE, Saudi Arabia and Kuwait. Worked mainly on the Flutter app and on the backend: Contentful-driven content, feature flags, coupon redemption and animations. Built at GeeksAxis.',
+    links: [
+      'https://www.nahdionline.com',
+      'https://play.google.com/store/apps/details?id=com.nahdi.main',
+    ],
+    technologies: ['Flutter', 'TypeScript', 'NodeJs', 'Contentful'],
     order: 8,
     featured: false,
     kicker: 'Medical e-commerce',
     pitch:
-      'Coupon redemption for a medical e-commerce app with over a million users across the UAE, Saudi Arabia and Kuwait.',
-    problem:
-      'Nahdi’s medical e-commerce app serves over a million users in three countries. Coupons there have to redeem correctly every time, in every market, for every one of those users.',
-    built: paragraphs(
-      'Built the coupon redemption feature at GeeksAxis, in TypeScript and Node.js.',
-      'It sat within the backend services behind the mobile clients, where I also worked on REST endpoints, authentication and the data layer, alongside the backend and QA teams.',
+      'A Flutter medical e-commerce app with over a million users across the UAE, Saudi Arabia and Kuwait, where content and features change without waiting on an app release.',
+    problem: paragraphs(
+      'Nahdi sells medicine and health products to over a million users across the UAE, Saudi Arabia and Kuwait. At that scale every release reaches three markets at once, and a broken flow costs real orders.',
+      'The business also moves faster than app store releases. Banners, campaigns and promotions change constantly, and new features need to roll out gradually and be switched off quickly if something goes wrong.',
     ),
-    role: 'Software engineer at GeeksAxis',
+    built: paragraphs(
+      'At GeeksAxis I worked mainly on the Flutter mobile app, and on the TypeScript and Node.js backend behind it.',
+      'Content is driven by Contentful, so the team updates screens, banners and campaigns from the CMS without shipping a new build. New features ship behind feature flags, so they roll out gradually and can be switched off without a release.',
+      'I built a range of customer-facing features across the app, including coupon redemption on both the backend and the app, and the app’s Flutter animations, which make screens and interactions feel smooth and polished.',
+      'On the backend I worked on REST endpoints, authentication and the data layer, alongside the backend and QA teams, and reviewed code to keep production quality high.',
+    ),
+    role: 'Mobile and backend engineer at GeeksAxis',
     year: '2023–2024',
     team: '',
     industries: ['E-commerce', 'Health'],
